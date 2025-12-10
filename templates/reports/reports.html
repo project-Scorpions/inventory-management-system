@@ -734,14 +734,222 @@
 
 /* Print Styles */
 @media print {
-    .btn-action, .filter-card, .sidebar, .top-navbar {
+    /* Hide non-printable elements */
+    .btn-action, .filter-card, .sidebar, .top-navbar, .page-header .header-actions {
         display: none !important;
     }
-    .main-content {
-        margin-left: 0 !important;
+    
+    body {
+        margin: 0;
+        padding: 0;
     }
-    .report-card, .stat-card, .alert-card {
+    
+    .main-content {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    /* Compact header */
+    .page-header {
+        margin: 0 0 10px 0 !important;
+        padding: 10px !important;
+        background: white !important;
+        box-shadow: none !important;
+        border-bottom: 3px solid #2c5530;
+    }
+    
+    .title-icon {
+        display: none !important;
+    }
+    
+    .title-text h1 {
+        color: #2c5530 !important;
+        font-size: 18px !important;
+        margin: 0 !important;
+        font-weight: bold !important;
+    }
+    
+    .subtitle {
+        display: none !important;
+    }
+    
+    /* Compact stats grid */
+    .stats-grid {
+        display: block !important;
+        margin: 0 0 10px 0 !important;
+        padding: 0 !important;
+        background: #f5f5dc;
+        border: 1px solid #2c5530;
         page-break-inside: avoid;
+    }
+    
+    .stat-card {
+        display: inline-block !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 5px 10px !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        border-right: 1px solid #2c5530 !important;
+    }
+    
+    .stat-card:last-child {
+        border-right: none !important;
+    }
+    
+    .stat-card-header {
+        padding: 0 !important;
+        display: inline !important;
+    }
+    
+    .stat-icon {
+        display: none !important;
+    }
+    
+    .stat-info {
+        display: inline !important;
+    }
+    
+    .stat-label {
+        font-size: 10px !important;
+        color: #000 !important;
+        margin: 0 !important;
+        display: inline !important;
+        font-weight: bold !important;
+    }
+    
+    .stat-value {
+        font-size: 10px !important;
+        color: #000 !important;
+        font-weight: bold !important;
+        display: inline !important;
+        margin-left: 3px !important;
+    }
+    
+    .stat-label::after {
+        content: ": ";
+    }
+    
+    .stat-card-footer {
+        display: inline !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin-left: 5px !important;
+        font-size: 9px !important;
+        color: #666 !important;
+    }
+    
+    .stat-card-footer::before {
+        content: "(";
+    }
+    
+    .stat-card-footer::after {
+        content: ")";
+    }
+    
+    /* Report cards - compact table style */
+    .row {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .col-md-6 {
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    
+    .report-card {
+        margin: 0 0 10px 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: 1px solid #2c5530 !important;
+        border-radius: 0 !important;
+        page-break-inside: avoid;
+    }
+    
+    .report-card-header {
+        background: #2c5530 !important;
+        color: white !important;
+        padding: 5px 10px !important;
+        margin: 0 !important;
+        font-size: 12px !important;
+        font-weight: bold !important;
+    }
+    
+    .card-body {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    
+    .card-body > div[style] {
+        display: none !important;
+    }
+    
+    /* Compact tables */
+    .table-responsive {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .table {
+        margin: 0 !important;
+        font-size: 10px !important;
+        border-collapse: collapse !important;
+    }
+    
+    .table th {
+        background: #f5f5dc !important;
+        color: #000 !important;
+        padding: 3px 5px !important;
+        font-weight: bold !important;
+        border: 1px solid #2c5530 !important;
+        font-size: 10px !important;
+    }
+    
+    .table td {
+        padding: 2px 5px !important;
+        border: 1px solid #2c5530 !important;
+        font-size: 10px !important;
+        color: #000 !important;
+    }
+    
+    .badge {
+        background: none !important;
+        color: #000 !important;
+        padding: 0 !important;
+        font-weight: normal !important;
+        border-radius: 0 !important;
+    }
+    
+    /* Alert card */
+    .alert-card {
+        margin: 0 0 10px 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: 2px solid #2c5530 !important;
+        border-radius: 0 !important;
+        page-break-inside: avoid;
+    }
+    
+    .alert-card-header {
+        background: #2c5530 !important;
+        color: white !important;
+        padding: 5px 10px !important;
+        margin: 0 !important;
+        font-size: 12px !important;
+        font-weight: bold !important;
+    }
+    
+    /* Remove all icons in print */
+    i {
+        display: none !important;
+    }
+    
+    /* Remove button in print */
+    .btn, .btn-sm, .btn-primary {
+        display: none !important;
     }
 }
 </style>

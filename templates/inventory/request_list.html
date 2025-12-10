@@ -96,16 +96,6 @@
         </div>
     </div>
     
-    <div class="stats-card stat-approved">
-        <div class="stat-card-icon">
-            <i class="fas fa-paper-plane"></i>
-        </div>
-        <div class="stat-card-content">
-            <div class="stat-card-value">{{ status_stats.approved_dep|default:0 }}</div>
-            <div class="stat-card-label">Approved by Dept</div>
-        </div>
-    </div>
-    
     <div class="stats-card stat-completed">
         <div class="stat-card-icon">
             <i class="fas fa-check-circle"></i>
@@ -704,7 +694,7 @@
 /* Statistics Dashboard */
 .stats-dashboard {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 20px;
     margin-bottom: 30px;
     animation: fadeIn 0.6s ease-out;
