@@ -1,0 +1,350 @@
+<!-- templates/inventory/product_list.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Products - LiongTrack{% endblock %}
+
+{% block content %}
+<div class="page-title mb-4 d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+        <h2 class="mb-0 text-purple"><i class="fas fa-boxes me-2 text-gold"></i> Products</h2>
+    </div>
+    <a href="{% url 'product_create' %}" class="btn btn-purple-gold">
+        <i class="fas fa-plus"></i> Add New Product
+    </a>
+</div>
+
+<!-- Search Bar -->
+<div class="card shadow-sm border-0 mb-4 search-card">
+    <div class="card-body p-4">
+        <form method="get" class="row g-3 align-items-center">
+            <div class="col-md-10">
+                <div class="input-group search-input-group">
+                    <span class="input-group-text bg-purple-light border-0">
+                        <i class="fas fa-search text-gold"></i>
+                    </span>
+                    <input type="text" name="search" class="form-control border-0 search-input" 
+                           placeholder="Search products by name, unit, or description..." 
+                           value="{{ search_query|default:'' }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-purple-gold w-100">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Products Table -->
+<div class="card shadow-lg border-0 products-card">
+    <div class="card-header-purple-gold text-white py-3">
+        <h5 class="mb-0">
+            <i class="fas fa-list me-2 text-gold"></i> Product List
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 products-table">
+                <thead class="table-header-purple">
+                    <tr>
+                        <th class="text-center">#</th>
+                        <th><i class="fas fa-tag me-2 text-gold"></i>Product Name</th>
+                        <th><i class="fas fa-balance-scale me-2 text-gold"></i>Unit</th>
+                        <th><i class="fas fa-cubes me-2 text-gold"></i>Current Stock</th>
+                        <th><i class="fas fa-align-left me-2 text-gold"></i>Description</th>
+                        <th class="text-center"><i class="fas fa-cog me-2 text-gold"></i>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr class="product-row">
+                        <td class="text-center fw-semibold text-purple">{{ forloop.counter }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="product-icon me-2">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <strong class="text-dark">{{ product.item_name }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-purple-outline">{{ product.unit }}</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-gold-gradient">
+                                <i class="fas fa-cubes me-1"></i>{{ product.current_stock }} {{ product.unit }}
+                            </span>
+                        </td>
+                        <td class="text-muted">{{ product.description|truncatewords:10|default:"-" }}</td>
+                        <td>
+                            <div class="d-flex gap-2 justify-content-center">
+                                <a href="{% url 'product_update' product.pk %}" 
+                                   class="btn btn-sm btn-edit" title="Edit Product">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'product_delete' product.pk %}" 
+                                   class="btn btn-sm btn-delete" title="Delete Product"
+                                   onclick="return confirmDelete('Delete this product?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="empty-state">
+                                <i class="fas fa-inbox fa-4x text-purple mb-3"></i>
+                                <h5 class="text-purple mb-2">No products found</h5>
+                                <p class="text-muted mb-3">Start by adding your first product to the inventory</p>
+                                <a href="{% url 'product_create' %}" class="btn btn-purple-gold">
+                                    <i class="fas fa-plus"></i> Add Your First Product
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Purple and Gold Theme Variables */
+    :root {
+        --purple-primary: #6b2c91;
+        --purple-dark: #4a1f63;
+        --purple-light: #9b4dca;
+        --gold-primary: #d4af37;
+        --gold-dark: #b8941f;
+        --gold-light: #f4d03f;
+    }
+    
+    /* Text Colors */
+    .text-purple {
+        color: var(--purple-primary) !important;
+    }
+    
+    .text-gold {
+        color: var(--gold-primary) !important;
+    }
+    
+    /* Page Title */
+    .page-title h2 {
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Buttons */
+    .btn-purple-gold {
+        background: linear-gradient(135deg, var(--purple-primary) 0%, var(--purple-light) 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.6rem 1.8rem;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(107, 44, 145, 0.3);
+        transition: all 0.3s ease;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn-purple-gold:hover {
+        background: linear-gradient(135deg, var(--purple-dark) 0%, var(--purple-primary) 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(107, 44, 145, 0.4);
+        color: white;
+    }
+    
+    /* Search Card */
+    .search-card {
+        border: 1px solid rgba(107, 44, 145, 0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .search-card:hover {
+        box-shadow: 0 4px 15px rgba(107, 44, 145, 0.15) !important;
+    }
+    
+    .search-input-group {
+        border: 2px solid rgba(107, 44, 145, 0.2);
+        border-radius: 10px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .search-input-group:focus-within {
+        border-color: var(--purple-primary);
+        box-shadow: 0 0 0 0.2rem rgba(107, 44, 145, 0.15);
+    }
+    
+    .bg-purple-light {
+        background: linear-gradient(135deg, var(--purple-primary) 0%, var(--purple-light) 100%) !important;
+    }
+    
+    .search-input {
+        font-size: 0.95rem;
+        padding: 0.7rem 1rem;
+    }
+    
+    .search-input:focus {
+        box-shadow: none;
+        outline: none;
+    }
+    
+    /* Products Card */
+    .products-card {
+        overflow: hidden;
+        border: 1px solid rgba(107, 44, 145, 0.1);
+    }
+    
+    .card-header-purple-gold {
+        background: linear-gradient(135deg, var(--purple-primary) 0%, var(--purple-light) 100%);
+        border-bottom: 3px solid var(--gold-primary);
+        padding: 1rem 1.5rem;
+    }
+    
+    /* Table Styles */
+    .products-table {
+        font-size: 0.95rem;
+    }
+    
+    .table-header-purple {
+        background: linear-gradient(135deg, #f8f4ff 0%, #f0e8ff 100%);
+        border-bottom: 2px solid var(--purple-primary);
+    }
+    
+    .table-header-purple th {
+        padding: 1rem 1.2rem;
+        font-weight: 700;
+        color: var(--purple-primary);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        border: none;
+    }
+    
+    .product-row {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid #f0f0f5;
+    }
+    
+    .product-row:hover {
+        background: linear-gradient(135deg, #fafafe 0%, #f8f4ff 100%);
+        transform: scale(1.01);
+        box-shadow: 0 2px 8px rgba(107, 44, 145, 0.1);
+    }
+    
+    .product-row td {
+        padding: 1rem 1.2rem;
+        vertical-align: middle;
+    }
+    
+    .product-icon {
+        width: 35px;
+        height: 35px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--purple-primary) 0%, var(--purple-light) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.9rem;
+    }
+    
+    /* Badges */
+    .badge-purple-outline {
+        background: transparent;
+        border: 2px solid var(--purple-primary);
+        color: var(--purple-primary);
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    
+    .badge-gold-gradient {
+        background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-light) 100%);
+        color: #2c1810;
+        padding: 0.4rem 0.9rem;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
+    }
+    
+    /* Action Buttons */
+    .btn-edit {
+        background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-light) 100%);
+        border: none;
+        color: #2c1810;
+        font-weight: 600;
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-edit:hover {
+        background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold-primary) 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+        color: #2c1810;
+    }
+    
+    .btn-delete {
+        background: linear-gradient(135deg, #dc3545 0%, #f87171 100%);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-delete:hover {
+        background: linear-gradient(135deg, #bb2d3b 0%, #dc3545 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+        color: white;
+    }
+    
+    /* Empty State */
+    .empty-state {
+        padding: 3rem 1rem;
+    }
+    
+    .empty-state i {
+        opacity: 0.3;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .page-title {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 1rem;
+        }
+        
+        .page-title h2 {
+            font-size: 1.5rem;
+        }
+        
+        .table-header-purple th {
+            font-size: 0.75rem;
+            padding: 0.8rem 0.6rem;
+        }
+        
+        .product-row td {
+            padding: 0.8rem 0.6rem;
+            font-size: 0.85rem;
+        }
+        
+        .btn-purple-gold {
+            padding: 0.5rem 1.2rem;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+{% endblock %}

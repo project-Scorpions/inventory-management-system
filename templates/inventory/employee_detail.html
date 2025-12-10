@@ -1,0 +1,713 @@
+<!-- templates/inventory/employee_detail.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Employee Details - LiongTrack{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2><i class="fas fa-id-card"></i> Employee Profile</h2>
+    <div>
+        <a href="{% url 'employee_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <a href="{% url 'employee_update' employee.pk %}" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Edit Profile
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <!-- Employee Profile Card -->
+        <div class="card mb-3 profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+            </div>
+            <div class="card-body text-center pt-5">
+                <h3 class="employee-name">{{ employee.employee_name }}</h3>
+                <p class="employee-position">{{ employee.get_position_display }}</p>
+                <div class="staff-id-badge">
+                    <i class="fas fa-id-badge"></i> {{ employee.staff_id }}
+                </div>
+                
+                <div class="status-badges mt-3">
+                    {% if employee.is_active %}
+                        <span class="badge badge-success">
+                            <i class="fas fa-check-circle"></i> Active
+                        </span>
+                    {% else %}
+                        <span class="badge badge-inactive">
+                            <i class="fas fa-times-circle"></i> Inactive
+                        </span>
+                    {% endif %}
+                    
+                    {% if employee.is_senior_pwd %}
+                        <span class="badge badge-info">
+                            <i class="fas fa-accessible-icon"></i> Senior/PWD
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Basic Info Card -->
+        <div class="card mb-3 info-card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-briefcase"></i> Employment Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="fas fa-building"></i> Department
+                    </div>
+                    <div class="info-value">{{ employee.department|default:"Not Assigned" }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="fas fa-calendar-plus"></i> Date Hired
+                    </div>
+                    <div class="info-value">{{ employee.date_hired|date:"M d, Y"|default:"Not Set" }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="fas fa-user-tag"></i> Employment Status
+                    </div>
+                    <div class="info-value">{{ employee.get_employment_status_display|default:"Not Set" }}</div>
+                </div>
+                {% if employee.daily_rate %}
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="fas fa-money-bill-wave"></i> Daily Rate
+                    </div>
+                    <div class="info-value daily-rate">₱{{ employee.daily_rate|floatformat:2 }}</div>
+                </div>
+                {% endif %}
+                <div class="info-row">
+                    <div class="info-label">
+                        <i class="fas fa-clock"></i> Added to System
+                    </div>
+                    <div class="info-value">{{ employee.date_added|date:"M d, Y" }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact Info Card -->
+        <div class="card mb-3 info-card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-address-book"></i> Contact Information</h6>
+            </div>
+            <div class="card-body">
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="contact-details">
+                        <div class="contact-label">Email Address</div>
+                        <div class="contact-value">{{ employee.email|default:"Not Provided" }}</div>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="contact-details">
+                        <div class="contact-label">Phone Number</div>
+                        <div class="contact-value">{{ employee.phone_number|default:"Not Provided" }}</div>
+                    </div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="contact-details">
+                        <div class="contact-label">Address</div>
+                        <div class="contact-value">{{ employee.address|default:"Not Provided" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Emergency Contact Card -->
+        {% if employee.emergency_contact_name %}
+        <div class="card mb-3 emergency-card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Emergency Contact</h6>
+            </div>
+            <div class="card-body">
+                <div class="emergency-contact">
+                    <div class="emergency-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="emergency-info">
+                        <div class="emergency-name">{{ employee.emergency_contact_name }}</div>
+                        <div class="emergency-detail">
+                            <i class="fas fa-phone"></i> {{ employee.emergency_contact_number|default:"No Number" }}
+                        </div>
+                        <div class="emergency-detail">
+                            <i class="fas fa-heart"></i> {{ employee.emergency_contact_relationship|default:"Not Specified" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Statistics Card -->
+        <div class="card statistics-card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-chart-line"></i> Performance Overview</h6>
+            </div>
+            <div class="card-body">
+                <div class="stat-item stat-primary">
+                    <div class="stat-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">{{ employee.total_requests }}</div>
+                        <div class="stat-label">Total Requests</div>
+                    </div>
+                </div>
+                <div class="stat-item stat-warning">
+                    <div class="stat-icon">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">{{ employee.pending_requests }}</div>
+                        <div class="stat-label">Pending Requests</div>
+                    </div>
+                </div>
+                <div class="stat-item stat-success">
+                    <div class="stat-icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="stat-details">
+                        <div class="stat-number">{{ employee.current_tasks }}</div>
+                        <div class="stat-label">Active Tasks</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <!-- Skills and Notes -->
+        {% if employee.skills or employee.notes %}
+        <div class="card mb-3 skills-card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-star"></i> Skills & Additional Information</h5>
+            </div>
+            <div class="card-body">
+                {% if employee.skills %}
+                <div class="skills-section">
+                    <div class="section-header">
+                        <i class="fas fa-certificate"></i> Skills & Specializations
+                    </div>
+                    <div class="section-content">
+                        {{ employee.skills|linebreaks }}
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if employee.notes %}
+                <div class="notes-section">
+                    <div class="section-header">
+                        <i class="fas fa-sticky-note"></i> Additional Notes
+                    </div>
+                    <div class="section-content">
+                        {{ employee.notes|linebreaks }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Recent Requisition Requests -->
+        <div class="card requests-card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Requisition Request History</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag"></i> Request ID</th>
+                                <th><i class="fas fa-box"></i> Product</th>
+                                <th><i class="fas fa-sort-numeric-up"></i> Quantity</th>
+                                <th><i class="fas fa-calendar"></i> Date</th>
+                                <th><i class="fas fa-info-circle"></i> Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in requests %}
+                            <tr style="animation: fadeIn {{ forloop.counter|add:'0' }}00ms ease-out;">
+                                <td>
+                                    <a href="{% url 'request_detail' req.pk %}" class="request-link">
+                                        <strong>{{ req.request_number }}</strong>
+                                    </a>
+                                </td>
+                                <td>{{ req.product.item_name }}</td>
+                                <td><strong>{{ req.quantity }}</strong> {{ req.product.unit }}</td>
+                                <td>{{ req.date_requested|date:"M d, Y" }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if req.status == 'Pending' %}bg-warning
+                                        {% elif req.status == 'Approved_Dep' %}bg-info
+                                        {% elif req.status == 'Denied' %}bg-danger
+                                        {% elif req.status == 'Completed' %}bg-success
+                                        {% else %}bg-primary{% endif %}">
+                                        <i class="fas 
+                                            {% if req.status == 'Pending' %}fa-clock
+                                            {% elif req.status == 'Approved_Dep' %}fa-check-circle
+                                            {% elif req.status == 'Denied' %}fa-times-circle
+                                            {% elif req.status == 'Completed' %}fa-check-double
+                                            {% else %}fa-circle{% endif %}"></i>
+                                        {{ req.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <i class="fas fa-inbox"></i>
+                                        <p>No requisition requests found</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if requests %}
+                <div class="text-center mt-4">
+                    <a href="{% url 'request_list' %}" class="btn btn-primary">
+                        <i class="fas fa-list"></i> View All Requests
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Profile Card */
+.profile-card {
+    border: none;
+    box-shadow: 0 8px 25px rgba(107, 44, 145, 0.15);
+    animation: slideDown 0.5s ease-out;
+}
+
+.profile-header {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    height: 120px;
+    border-radius: 15px 15px 0 0;
+    position: relative;
+}
+
+.profile-avatar {
+    position: absolute;
+    bottom: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 100px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    border: 5px solid #d4af37;
+}
+
+.profile-avatar i {
+    font-size: 4rem;
+    background: linear-gradient(135deg, #6b2c91, #d4af37);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.employee-name {
+    font-weight: 800;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.employee-position {
+    color: #6b2c91;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+}
+
+.staff-id-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.status-badges {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.status-badges .badge {
+    padding: 8px 15px;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.badge-success {
+    background: linear-gradient(135deg, #28a745, #20c997) !important;
+}
+
+.badge-inactive {
+    background: linear-gradient(135deg, #6c757d, #5a6268) !important;
+}
+
+.badge-info {
+    background: linear-gradient(135deg, #17a2b8, #138496) !important;
+}
+
+/* Info Cards */
+.info-card {
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    animation: fadeIn 0.6s ease-out;
+}
+
+.info-card .card-header {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    font-weight: 700;
+    border: none;
+}
+
+.info-row {
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-weight: 700;
+    color: #6b2c91;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-value {
+    font-weight: 600;
+    color: #2c3e50;
+    text-align: right;
+}
+
+.info-value.daily-rate {
+    color: #d4af37;
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+/* Contact Card */
+.contact-item {
+    display: flex;
+    align-items: flex-start;
+    padding: 15px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.contact-item:last-child {
+    border-bottom: none;
+}
+
+.contact-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    margin-right: 15px;
+}
+
+.contact-details {
+    flex: 1;
+}
+
+.contact-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.contact-value {
+    font-weight: 700;
+    color: #2c3e50;
+    word-break: break-word;
+}
+
+/* Emergency Card */
+.emergency-card .card-header {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    font-weight: 700;
+}
+
+.emergency-contact {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.emergency-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    font-size: 1.8rem;
+    flex-shrink: 0;
+}
+
+.emergency-info {
+    flex: 1;
+}
+
+.emergency-name {
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: #2c3e50;
+    margin-bottom: 8px;
+}
+
+.emergency-detail {
+    color: #6c757d;
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Statistics Card */
+.statistics-card {
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    animation: fadeIn 0.8s ease-out;
+}
+
+.statistics-card .card-header {
+    background: linear-gradient(135deg, #d4af37, #f0c55e);
+    color: white;
+    font-weight: 700;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 15px;
+    transition: all 0.3s;
+}
+
+.stat-item:last-child {
+    margin-bottom: 0;
+}
+
+.stat-item:hover {
+    transform: translateX(10px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.stat-item.stat-primary {
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.1), rgba(142, 68, 173, 0.1));
+    border-left: 4px solid #6b2c91;
+}
+
+.stat-item.stat-warning {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(240, 197, 94, 0.1));
+    border-left: 4px solid #d4af37;
+}
+
+.stat-item.stat-success {
+    background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(32, 201, 151, 0.1));
+    border-left: 4px solid #28a745;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    border-radius: 12px;
+    margin-right: 20px;
+}
+
+.stat-primary .stat-icon {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+}
+
+.stat-warning .stat-icon {
+    background: linear-gradient(135deg, #d4af37, #f0c55e);
+    color: white;
+}
+
+.stat-success .stat-icon {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.stat-details {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #2c3e50;
+    line-height: 1;
+}
+
+.stat-label {
+    font-weight: 700;
+    color: #6c757d;
+    margin-top: 5px;
+}
+
+/* Skills Card */
+.skills-card {
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    animation: fadeIn 0.7s ease-out;
+}
+
+.skills-card .card-header {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    font-weight: 700;
+}
+
+.skills-section, .notes-section {
+    margin-bottom: 20px;
+}
+
+.skills-section:last-child, .notes-section:last-child {
+    margin-bottom: 0;
+}
+
+.section-header {
+    font-weight: 800;
+    color: #6b2c91;
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    border-left: 4px solid #d4af37;
+    font-weight: 600;
+    color: #2c3e50;
+    line-height: 1.6;
+}
+
+/* Requests Card */
+.requests-card {
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    animation: fadeIn 0.9s ease-out;
+}
+
+.requests-card .card-header {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    font-weight: 700;
+}
+
+.request-link {
+    color: #6b2c91;
+    font-weight: 800;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.request-link:hover {
+    color: #d4af37;
+    text-decoration: underline;
+}
+
+.table thead th {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    font-weight: 700;
+    border: none;
+}
+
+.table tbody tr {
+    transition: all 0.3s;
+}
+
+.table tbody tr:hover {
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.05), rgba(212, 175, 55, 0.05));
+    transform: scale(1.01);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,923 @@
+<!-- templates/inventory/purchase_order_form.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - LiongTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <div class="header-title">
+            <div class="title-icon">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="title-text">
+                <h1>{{ title }}</h1>
+                <div class="subtitle">Create or manage purchase orders for suppliers</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'purchase_order_list' %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Info Banner -->
+<div class="info-banner">
+    <div class="banner-icon">
+        <i class="fas fa-info-circle"></i>
+    </div>
+    <div class="banner-content">
+        <div class="banner-title">Purchase Order Form</div>
+        <div class="banner-text">Fill in the supplier information and add items to create a purchase order. All required fields are marked with an asterisk (*).</div>
+    </div>
+</div>
+
+<form method="post" id="po-form" class="po-form">
+    {% csrf_token %}
+    
+    <!-- Order Information Section -->
+    <div class="form-section">
+        <div class="section-header">
+            <div class="section-icon">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <div class="section-title">Order Information</div>
+        </div>
+        <div class="section-body">
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="{{ form.supplier.id_for_label }}" class="form-label">
+                        <i class="fas fa-truck"></i> Supplier <span class="required">*</span>
+                    </label>
+                    {{ form.supplier }}
+                    {% if form.supplier.errors %}
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-circle"></i> {{ form.supplier.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <div class="field-help">Select the supplier for this purchase order</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.order_date.id_for_label }}" class="form-label">
+                        <i class="fas fa-calendar-alt"></i> Order Date <span class="required">*</span>
+                    </label>
+                    {{ form.order_date }}
+                    {% if form.order_date.errors %}
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-circle"></i> {{ form.order_date.errors.0 }}
+                        </div>
+                    {% endif %}
+                    <div class="field-help">Date when order is placed</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.expected_delivery_date.id_for_label }}" class="form-label">
+                        <i class="fas fa-calendar-check"></i> Expected Delivery
+                    </label>
+                    {{ form.expected_delivery_date }}
+                    <div class="field-help">Estimated delivery date</div>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="{{ form.remarks.id_for_label }}" class="form-label">
+                        <i class="fas fa-comment"></i> Remarks
+                    </label>
+                    {{ form.remarks }}
+                    <div class="field-help">Additional notes or special instructions</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Items Section -->
+    <div class="form-section">
+        <div class="section-header">
+            <div class="section-icon">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <div class="section-title">Order Items</div>
+            <button type="button" class="btn-add-item" onclick="addItem()">
+                <i class="fas fa-plus-circle"></i> Add Item
+            </button>
+        </div>
+        <div class="section-body">
+            {{ formset.management_form }}
+            
+            <div id="item-formset" class="items-container">
+                {% for item_form in formset %}
+                <div class="item-card" data-item-index="{{ forloop.counter0 }}">
+                    <div class="item-header">
+                        <div class="item-number">
+                            <i class="fas fa-box"></i> Item #<span class="item-counter">{{ forloop.counter }}</span>
+                        </div>
+                        <button type="button" class="btn-remove-item" onclick="removeItem(this)">
+                            <i class="fas fa-trash-alt"></i> Remove
+                        </button>
+                    </div>
+                    <div class="item-body">
+                        <div class="item-grid">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-box"></i> Product <span class="required">*</span>
+                                </label>
+                                {{ item_form.product }}
+                                {% if item_form.product.errors %}
+                                    <div class="error-message">
+                                        <i class="fas fa-exclamation-circle"></i> {{ item_form.product.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-sort-numeric-up"></i> Quantity <span class="required">*</span>
+                                </label>
+                                {{ item_form.quantity }}
+                                {% if item_form.quantity.errors %}
+                                    <div class="error-message">
+                                        <i class="fas fa-exclamation-circle"></i> {{ item_form.quantity.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-peso-sign"></i> Unit Price
+                                </label>
+                                {{ item_form.unit_price }}
+                                {% if item_form.unit_price.errors %}
+                                    <div class="error-message">
+                                        <i class="fas fa-exclamation-circle"></i> {{ item_form.unit_price.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-calculator"></i> Line Total
+                                </label>
+                                <div class="line-total-display">
+                                    <span class="currency">₱</span>
+                                    <span class="amount">0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        {{ item_form.DELETE }}
+                        {{ item_form.id }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if not formset %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>No items added yet</p>
+                <button type="button" class="btn-add-first" onclick="addItem()">
+                    <i class="fas fa-plus-circle"></i> Add First Item
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Total Summary Card -->
+    <div class="summary-card">
+        <div class="summary-icon">
+            <i class="fas fa-receipt"></i>
+        </div>
+        <div class="summary-content">
+            <div class="summary-label">Total Order Amount</div>
+            <div class="summary-value">
+                <span class="currency">₱</span>
+                <span id="grand-total">0.00</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Form Actions -->
+    <div class="form-actions">
+        <a href="{% url 'purchase_order_list' %}" class="btn-cancel">
+            <i class="fas fa-times-circle"></i> Cancel
+        </a>
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-save"></i> Save Purchase Order
+        </button>
+    </div>
+</form>
+
+<style>
+* {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Page Header */
+.page-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(107, 44, 145, 0.3);
+    animation: fadeIn 0.5s ease-out;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.title-icon {
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+.title-icon i {
+    font-size: 36px;
+    color: white;
+}
+
+.title-text h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.btn-back:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+    color: white;
+}
+
+/* Info Banner */
+.info-banner {
+    display: flex;
+    gap: 20px;
+    padding: 20px 25px;
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-left: 5px solid #2196f3;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    animation: slideDown 0.6s ease-out;
+}
+
+.banner-icon {
+    flex-shrink: 0;
+}
+
+.banner-icon i {
+    font-size: 32px;
+    color: #1976d2;
+}
+
+.banner-content {
+    flex: 1;
+}
+
+.banner-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0d47a1;
+    margin-bottom: 8px;
+}
+
+.banner-text {
+    font-size: 14px;
+    color: #1565c0;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+/* Form Sections */
+.form-section {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 25px;
+    overflow: hidden;
+    animation: fadeIn 0.7s ease-out;
+}
+
+.section-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 18px 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.section-header .section-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    margin-right: 15px;
+}
+
+.section-header .section-icon i {
+    font-size: 20px;
+}
+
+.section-title {
+    flex: 1;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.btn-add-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.btn-add-item:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.section-body {
+    padding: 30px;
+}
+
+/* Form Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+}
+
+.form-label i {
+    color: #6b2c91;
+    font-size: 16px;
+}
+
+.required {
+    color: #e74c3c;
+    font-weight: 800;
+}
+
+.form-control,
+.form-select,
+input[type="text"],
+input[type="date"],
+input[type="number"],
+select,
+textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-control:focus,
+.form-select:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #6b2c91;
+    background: white;
+    box-shadow: 0 0 0 0.2rem rgba(107, 44, 145, 0.15);
+    outline: none;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.field-help {
+    font-size: 12px;
+    color: #666;
+    font-style: italic;
+}
+
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #ffebee;
+    border-left: 3px solid #e74c3c;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #c0392b;
+    font-weight: 600;
+}
+
+.error-message i {
+    color: #e74c3c;
+}
+
+/* Items Container */
+.items-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.item-card {
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.03) 0%, rgba(212, 175, 55, 0.03) 100%);
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    animation: slideIn 0.4s ease-out;
+}
+
+.item-card:hover {
+    border-color: #6b2c91;
+    box-shadow: 0 4px 12px rgba(107, 44, 145, 0.15);
+}
+
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+}
+
+.item-number {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    color: white;
+}
+
+.item-number i {
+    font-size: 18px;
+}
+
+.btn-remove-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    background: rgba(231, 76, 60, 0.9);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-remove-item:hover {
+    background: #c0392b;
+    transform: translateY(-2px);
+}
+
+.item-body {
+    padding: 20px;
+}
+
+.item-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 15px;
+}
+
+.line-total-display {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 15px;
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 800;
+    color: white;
+}
+
+.line-total-display .currency {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+}
+
+.empty-state i {
+    font-size: 64px;
+    margin-bottom: 20px;
+    color: #ddd;
+}
+
+.empty-state p {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.btn-add-first {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-add-first:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(107, 44, 145, 0.3);
+}
+
+/* Summary Card */
+.summary-card {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 25px 30px;
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+    animation: fadeIn 0.8s ease-out;
+}
+
+.summary-icon {
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+.summary-icon i {
+    font-size: 32px;
+    color: white;
+}
+
+.summary-content {
+    flex: 1;
+}
+
+.summary-label {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.summary-value {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 36px;
+    color: white;
+    font-weight: 800;
+}
+
+.summary-value .currency {
+    font-size: 28px;
+    opacity: 0.9;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 25px 0;
+}
+
+.btn-cancel,
+.btn-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 40px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 16px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+}
+
+.btn-cancel {
+    background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+    color: white;
+}
+
+.btn-cancel:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(149, 165, 166, 0.4);
+    color: white;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-submit::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn-submit:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(107, 44, 145, 0.4);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .item-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .form-grid,
+    .item-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .btn-cancel,
+    .btn-submit {
+        width: 100%;
+    }
+
+    .summary-card {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+// Calculate line totals and grand total
+function calculateTotals() {
+    let grandTotal = 0;
+    
+    document.querySelectorAll('.item-card').forEach(card => {
+        const qtyInput = card.querySelector('input[name$="-quantity"]');
+        const priceInput = card.querySelector('input[name$="-unit_price"]');
+        const lineTotalDisplay = card.querySelector('.line-total-display .amount');
+        const deleteCheckbox = card.querySelector('input[name$="-DELETE"]');
+        
+        if (qtyInput && priceInput && lineTotalDisplay && !deleteCheckbox.checked) {
+            const qty = parseFloat(qtyInput.value) || 0;
+            const price = parseFloat(priceInput.value) || 0;
+            const lineTotal = qty * price;
+            
+            lineTotalDisplay.textContent = lineTotal.toFixed(2);
+            grandTotal += lineTotal;
+        }
+    });
+    
+    document.getElementById('grand-total').textContent = grandTotal.toFixed(2);
+}
+
+// Remove item
+function removeItem(button) {
+    const itemCard = button.closest('.item-card');
+    const deleteCheckbox = itemCard.querySelector('input[name$="-DELETE"]');
+    
+    if (deleteCheckbox) {
+        deleteCheckbox.checked = true;
+        itemCard.style.display = 'none';
+        calculateTotals();
+        updateItemNumbers();
+    }
+}
+
+// Update item numbers
+function updateItemNumbers() {
+    let counter = 1;
+    document.querySelectorAll('.item-card').forEach(card => {
+        if (card.style.display !== 'none') {
+            card.querySelector('.item-counter').textContent = counter;
+            counter++;
+        }
+    });
+}
+
+// Add new item to formset
+function addItem() {
+    const formset = document.getElementById('item-formset');
+    const totalForms = document.querySelector('input[name$="-TOTAL_FORMS"]');
+    const currentFormCount = parseInt(totalForms.value);
+    
+    // Clone the first item card or create from template
+    const firstItem = document.querySelector('.item-card');
+    if (!firstItem) {
+        alert('Please refresh the page to add items.');
+        return;
+    }
+    
+    const newItem = firstItem.cloneNode(true);
+    const formRegex = new RegExp(`items-(\\d+)-`, 'g');
+    
+    // Update all form fields with new index
+    newItem.innerHTML = newItem.innerHTML.replace(formRegex, `items-${currentFormCount}-`);
+    
+    // Clear values in the new form
+    newItem.querySelectorAll('input:not([type="hidden"]), select, textarea').forEach(field => {
+        if (field.type === 'checkbox') {
+            field.checked = false;
+        } else if (field.name && !field.name.includes('DELETE') && !field.name.includes('id')) {
+            field.value = '';
+        }
+    });
+    
+    // Reset line total display
+    const lineTotalDisplay = newItem.querySelector('.line-total-display .amount');
+    if (lineTotalDisplay) {
+        lineTotalDisplay.textContent = '0.00';
+    }
+    
+    // Update item number
+    newItem.setAttribute('data-item-index', currentFormCount);
+    const itemCounter = newItem.querySelector('.item-counter');
+    if (itemCounter) {
+        itemCounter.textContent = currentFormCount + 1;
+    }
+    
+    // Show the new item
+    newItem.style.display = '';
+    
+    // Add to formset
+    formset.appendChild(newItem);
+    
+    // Update total forms count
+    totalForms.value = currentFormCount + 1;
+    
+    // Add event listeners to new inputs
+    newItem.querySelectorAll('input[name$="-quantity"], input[name$="-unit_price"]').forEach(input => {
+        input.addEventListener('input', calculateTotals);
+    });
+    
+    // Recalculate totals
+    calculateTotals();
+    updateItemNumbers();
+}
+
+// Add event listeners for calculation
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('input[name$="-quantity"], input[name$="-unit_price"]').forEach(input => {
+        input.addEventListener('input', calculateTotals);
+    });
+    
+    calculateTotals();
+});
+</script>
+{% endblock %}

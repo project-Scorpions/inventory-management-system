@@ -1,0 +1,509 @@
+<!-- templates/inventory/product_confirm_delete.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Delete Product - LiongTrack{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2><i class="fas fa-trash-alt"></i> Delete Product</h2>
+    <a href="{% url 'product_list' %}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Back to List
+    </a>
+</div>
+
+<div class="delete-container">
+    <div class="delete-card">
+        <!-- Warning Icon Header -->
+        <div class="delete-icon-wrapper">
+            <div class="delete-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+        </div>
+
+        <!-- Card Header -->
+        <div class="delete-header">
+            <h3><i class="fas fa-trash-alt"></i> Confirm Deletion</h3>
+        </div>
+
+        <!-- Card Body -->
+        <div class="delete-body">
+            <!-- Warning Banner -->
+            <div class="warning-banner">
+                <div class="warning-icon">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="warning-content">
+                    <div class="warning-title">Critical Action</div>
+                    <div class="warning-text">This action cannot be undone. All associated data will be permanently removed.</div>
+                </div>
+            </div>
+
+            <!-- Confirmation Message -->
+            <div class="confirm-message">
+                <p>Are you absolutely sure you want to delete this product?</p>
+            </div>
+
+            <!-- Product Details Card -->
+            <div class="product-details-card">
+                <div class="product-icon">
+                    <i class="fas fa-box"></i>
+                </div>
+                <div class="product-info">
+                    <div class="product-name">{{ product.item_name }}</div>
+                    <div class="product-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-tag"></i> Unit: <strong>{{ product.unit }}</strong>
+                        </span>
+                        {% if product.description %}
+                        <span class="meta-item">
+                            <i class="fas fa-info-circle"></i> {{ product.description|truncatewords:10 }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consequences List -->
+            <div class="consequences-card">
+                <div class="consequences-header">
+                    <i class="fas fa-list-ul"></i> What will be deleted:
+                </div>
+                <ul class="consequences-list">
+                    <li><i class="fas fa-check-circle"></i> Product information and details</li>
+                    <li><i class="fas fa-check-circle"></i> Inventory balance records</li>
+                    <li><i class="fas fa-check-circle"></i> Historical stock in/out data</li>
+                    <li><i class="fas fa-check-circle"></i> Related purchase orders references</li>
+                </ul>
+            </div>
+
+            <!-- Action Buttons -->
+            <form method="post" class="delete-form">
+                {% csrf_token %}
+                <div class="action-buttons">
+                    <a href="{% url 'product_list' %}" class="btn-cancel">
+                        <i class="fas fa-times-circle"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn-delete">
+                        <i class="fas fa-trash-alt"></i> Yes, Delete Permanently
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Page Title */
+.page-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 3px solid #e0e0e0;
+}
+
+.page-title h2 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #e74c3c;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.btn-back:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(107, 44, 145, 0.3);
+    color: white;
+}
+
+/* Delete Container */
+.delete-container {
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.delete-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    width: 100%;
+    max-width: 650px;
+    overflow: hidden;
+    animation: slideUp 0.6s ease-out;
+}
+
+/* Warning Icon */
+.delete-icon-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 40px 0 20px 0;
+    background: linear-gradient(135deg, #fff5f5 0%, #ffe5e5 100%);
+}
+
+.delete-icon {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+    animation: pulse 2s infinite;
+}
+
+.delete-icon i {
+    font-size: 48px;
+    color: white;
+}
+
+/* Card Header */
+.delete-header {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    padding: 20px 30px;
+    text-align: center;
+}
+
+.delete-header h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* Card Body */
+.delete-body {
+    padding: 30px;
+}
+
+/* Warning Banner */
+.warning-banner {
+    display: flex;
+    gap: 15px;
+    padding: 20px;
+    background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+    border-left: 5px solid #ffc107;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    animation: slideIn 0.7s ease-out;
+}
+
+.warning-icon {
+    flex-shrink: 0;
+}
+
+.warning-icon i {
+    font-size: 32px;
+    color: #ff9800;
+}
+
+.warning-content {
+    flex: 1;
+}
+
+.warning-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #f57c00;
+    margin-bottom: 5px;
+}
+
+.warning-text {
+    font-size: 14px;
+    color: #e65100;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Confirmation Message */
+.confirm-message {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.confirm-message p {
+    font-size: 16px;
+    color: #333;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* Product Details Card */
+.product-details-card {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.05) 0%, rgba(212, 175, 55, 0.05) 100%);
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    animation: slideIn 0.8s ease-out;
+}
+
+.product-icon {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(107, 44, 145, 0.3);
+}
+
+.product-icon i {
+    font-size: 28px;
+    color: white;
+}
+
+.product-info {
+    flex: 1;
+}
+
+.product-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: #6b2c91;
+    margin-bottom: 10px;
+}
+
+.product-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #666;
+    font-weight: 600;
+}
+
+.meta-item i {
+    color: #d4af37;
+}
+
+.meta-item strong {
+    color: #333;
+}
+
+/* Consequences Card */
+.consequences-card {
+    padding: 20px;
+    background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+    border-left: 5px solid #e74c3c;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    animation: slideIn 0.9s ease-out;
+}
+
+.consequences-header {
+    font-size: 16px;
+    font-weight: 800;
+    color: #c0392b;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.consequences-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.consequences-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 14px;
+    color: #e74c3c;
+    font-weight: 600;
+}
+
+.consequences-list li i {
+    color: #e74c3c;
+    font-size: 16px;
+}
+
+/* Action Buttons */
+.delete-form {
+    margin: 0;
+}
+
+.action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.btn-cancel,
+.btn-delete {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 25px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.btn-cancel {
+    background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+    color: white;
+}
+
+.btn-cancel:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(149, 165, 166, 0.4);
+    color: white;
+}
+
+.btn-delete {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-delete::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn-delete:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-delete:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(231, 76, 60, 0.4);
+}
+
+.btn-delete i,
+.btn-cancel i {
+    font-size: 16px;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+    }
+    50% {
+        box-shadow: 0 8px 30px rgba(231, 76, 60, 0.6);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .delete-card {
+        margin: 0 15px;
+    }
+
+    .delete-body {
+        padding: 20px;
+    }
+
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .page-title {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .product-details-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .product-icon {
+        margin: 0 auto;
+    }
+
+    .warning-banner {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}

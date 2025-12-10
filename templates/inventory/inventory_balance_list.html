@@ -1,0 +1,702 @@
+<!-- templates/inventory/inventory_balance_list.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Inventory Balance - LiongTrack{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2><i class="fas fa-boxes"></i> Inventory Balance</h2>
+    <a href="{% url 'stock_in_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Stock
+    </a>
+</div>
+
+<!-- Summary Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card card-total">
+            <div class="stat-icon">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ balances|length }}</div>
+                <div class="stat-label">Total Products</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card card-in-stock">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ balances|length }}</div>
+                <div class="stat-label">In Stock</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card card-low-stock">
+            <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">{{ balances|length }}</div>
+                <div class="stat-label">Low Stock</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card card-out-stock">
+            <div class="stat-icon">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-number">0</div>
+                <div class="stat-label">Out of Stock</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="card filter-card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-filter"></i> Filter & Search</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">
+                    <i class="fas fa-search"></i> Search Product
+                </label>
+                <input type="text" name="search" class="form-control"
+                       placeholder="Search by product name..." value="{{ search|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">
+                    <i class="fas fa-filter"></i> Stock Status
+                </label>
+                <select name="filter" class="form-select">
+                    <option value="all" {% if filter_type == 'all' %}selected{% endif %}>All Products</option>
+                    <option value="low_stock" {% if filter_type == 'low_stock' %}selected{% endif %}>Low Stock</option>
+                    <option value="out_of_stock" {% if filter_type == 'out_of_stock' %}selected{% endif %}>Out of Stock</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-filter w-100">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="button" class="btn btn-print w-100" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print Report
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Inventory Balance Table -->
+<div class="card inventory-table-card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-list-alt"></i> Current Inventory Status
+            <span class="item-count">{{ balances|length }}</span>
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if balances %}
+        <div class="table-responsive">
+            <table class="table inventory-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th>Unit</th>
+                        <th>Current Stock</th>
+                        <th>Min Stock</th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for balance in balances %}
+                    <tr class="inventory-row" style="animation: fadeIn {{ forloop.counter|add:'0' }}00ms ease-out;">
+                        <td>
+                            <div class="row-number">{{ forloop.counter }}</div>
+                        </td>
+                        <td>
+                            <div class="product-info">
+                                <div class="product-icon">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <div>
+                                    <strong>{{ balance.product.item_name }}</strong>
+                                    <div class="product-code">{{ balance.product.product_code }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="unit-badge">{{ balance.unit }}</span>
+                        </td>
+                        <td>
+                            <div class="stock-quantity 
+                                {% if balance.quantity_unit == 0 %}qty-zero
+                                {% elif balance.is_low_stock %}qty-low
+                                {% else %}qty-good{% endif %}">
+                                <span class="qty-number">{{ balance.quantity_unit }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="min-stock">
+                                {{ balance.min_stock|default:"—" }}
+                            </div>
+                        </td>
+                        <td>
+                            {% if balance.quantity_unit == 0 %}
+                                <span class="status-badge status-out">
+                                    <i class="fas fa-times-circle"></i> Out of Stock
+                                </span>
+                            {% elif balance.is_low_stock %}
+                                <span class="status-badge status-low">
+                                    <i class="fas fa-exclamation-triangle"></i> Low Stock
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-good">
+                                    <i class="fas fa-check-circle"></i> In Stock
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="update-date">
+                                <strong>{{ balance.last_updated|date:"M d, Y" }}</strong>
+                                <div class="update-time">{{ balance.last_updated|date:"h:i A" }}</div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'inventory_balance_update' balance.pk %}" 
+                                   class="btn btn-settings" title="Update Settings">
+                                    <i class="fas fa-cog"></i>
+                                </a>
+                                {% if balance.is_low_stock %}
+                                <a href="{% url 'purchase_order_create' %}" 
+                                   class="btn btn-order" title="Create Purchase Order">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <h4>No Inventory Records Found</h4>
+            <p>No inventory balance records match your search criteria. Try adjusting your filters or add new stock.</p>
+            <a href="{% url 'stock_in_create' %}" class="btn btn-add-first">
+                <i class="fas fa-plus-circle"></i> Add First Stock
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+/* Statistics Cards */
+.stat-card {
+    border: none;
+    border-radius: 15px;
+    padding: 25px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+    animation: slideDown 0.5s ease-out;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.card-total {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+}
+
+.card-in-stock {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.card-low-stock {
+    background: linear-gradient(135deg, #f0ad4e, #ec971f);
+}
+
+.card-out-stock {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+}
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 1rem;
+    font-weight: 600;
+    opacity: 0.95;
+}
+
+/* Filter Card */
+.filter-card {
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    animation: fadeIn 0.6s ease-out;
+}
+
+.filter-card .card-header {
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.1), rgba(142, 68, 173, 0.1));
+    border-bottom: 2px solid #e0e0e0;
+    font-weight: 700;
+    color: #6b2c91;
+}
+
+.filter-card .form-label {
+    font-weight: 800;
+    color: #2c3e50;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.filter-card .form-label i {
+    color: #6b2c91;
+}
+
+    .filter-card .form-control,
+.filter-card .form-select {
+    border: 2px solid #e0e0e0 !important;
+    border-radius: 8px !important;
+    padding: 10px 15px !important;
+    font-weight: 600 !important;
+    transition: all 0.3s !important;
+    background: #f8f9fa !important;
+}
+
+.filter-card .form-control:focus,
+.filter-card .form-select:focus {
+    border-color: #6b2c91 !important;
+    box-shadow: 0 0 0 0.2rem rgba(107, 44, 145, 0.15) !important;
+    background: white !important;
+}.btn-filter {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    transition: all 0.3s;
+}
+
+.btn-filter:hover {
+    background: linear-gradient(135deg, #8e44ad, #6b2c91);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(107, 44, 145, 0.3);
+}
+
+.btn-print {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    transition: all 0.3s;
+}
+
+.btn-print:hover {
+    background: linear-gradient(135deg, #20c997, #28a745);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+}
+
+/* Inventory Table Card */
+.inventory-table-card {
+    border: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    animation: fadeIn 0.7s ease-out;
+}
+
+.inventory-table-card .card-header {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    font-weight: 700;
+    border: none;
+    padding: 20px 25px;
+}
+
+.item-count {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.3);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    margin-left: 10px;
+}
+
+/* Inventory Table */
+.inventory-table {
+    margin-bottom: 0;
+}
+
+.inventory-table thead th {
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.1), rgba(142, 68, 173, 0.1));
+    color: #6b2c91;
+    font-weight: 800;
+    border: none;
+    padding: 15px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.inventory-row {
+    border-bottom: 2px solid #f0f0f0;
+    transition: all 0.3s;
+}
+
+.inventory-row:hover {
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.02), rgba(212, 175, 55, 0.02));
+    transform: scale(1.01);
+}
+
+.inventory-row td {
+    padding: 20px 15px;
+    vertical-align: middle;
+}
+
+.row-number {
+    width: 35px;
+    height: 35px;
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+}
+
+.product-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.product-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #6b2c91, #d4af37);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.product-info strong {
+    display: block;
+    color: #2c3e50;
+    font-weight: 700;
+}
+
+.product-code {
+    font-size: 0.85rem;
+    color: #6c757d;
+    font-weight: 600;
+}
+
+.category-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.1), rgba(142, 68, 173, 0.1));
+    color: #6b2c91;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.unit-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    color: white;
+    padding: 6px 15px;
+    border-radius: 15px;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.stock-quantity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+}
+
+.stock-quantity.qty-zero {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+}
+
+.stock-quantity.qty-low {
+    background: linear-gradient(135deg, #f0ad4e, #ec971f);
+    color: white;
+}
+
+.stock-quantity.qty-good {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.qty-number {
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.qty-unit {
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+
+.min-stock {
+    font-weight: 700;
+    color: #6c757d;
+    font-size: 1.1rem;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.status-out {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+}
+
+.status-low {
+    background: linear-gradient(135deg, #f0ad4e, #ec971f);
+    color: white;
+}
+
+.status-good {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.update-date strong {
+    display: block;
+    color: #2c3e50;
+    font-weight: 700;
+}
+
+.update-time {
+    font-size: 0.85rem;
+    color: #6c757d;
+    font-weight: 600;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-settings {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-settings:hover {
+    background: linear-gradient(135deg, #8e44ad, #6b2c91);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(107, 44, 145, 0.3);
+}
+
+.btn-order {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-order:hover {
+    background: linear-gradient(135deg, #20c997, #28a745);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.empty-icon {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.1), rgba(212, 175, 55, 0.1));
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+
+.empty-icon i {
+    font-size: 4rem;
+    color: #6b2c91;
+    opacity: 0.5;
+}
+
+.empty-state h4 {
+    font-weight: 800;
+    color: #2c3e50;
+    margin-bottom: 15px;
+}
+
+.empty-state p {
+    color: #6c757d;
+    font-weight: 600;
+    margin-bottom: 25px;
+}
+
+.btn-add-first {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-weight: 700;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-add-first:hover {
+    background: linear-gradient(135deg, #8e44ad, #6b2c91);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(107, 44, 145, 0.4);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .stat-card {
+        margin-bottom: 15px;
+    }
+    
+    .inventory-table {
+        font-size: 0.9rem;
+    }
+    
+    .product-info {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,816 @@
+<!-- templates/inventory/machine_request_list.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Machine Requests - LiongTrack{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2><i class="fas fa-cog"></i> Machine Requests</h2>
+    {% if user.admin_profile.role == 'department_admin' or user.admin_profile.role == 'super_admin' %}
+    <a href="{% url 'machine_request_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> New Machine Request
+    </a>
+    {% endif %}
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-pending">
+        <div class="stat-icon">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ pending_count|default:0 }}</div>
+            <div class="stat-label">Pending Requests</div>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-approved">
+        <div class="stat-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ approved_count|default:0 }}</div>
+            <div class="stat-label">Approved</div>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-progress">
+        <div class="stat-icon">
+            <i class="fas fa-spinner"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ in_progress_count|default:0 }}</div>
+            <div class="stat-label">In Progress</div>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-completed">
+        <div class="stat-icon">
+            <i class="fas fa-check-double"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ completed_count|default:0 }}</div>
+            <div class="stat-label">Completed</div>
+        </div>
+    </div>
+</div>
+
+<!-- Role-specific instructions -->
+<div class="role-alert 
+    {% if user.admin_profile.role == 'department_admin' %}role-department
+    {% elif user.admin_profile.role == 'inventory_admin' %}role-inventory
+    {% else %}role-super{% endif %}">
+    <div class="role-icon">
+        <i class="fas {% if user.admin_profile.role == 'super_admin' %}fa-crown{% elif user.admin_profile.role == 'inventory_admin' %}fa-user-shield{% else %}fa-user-tie{% endif %}"></i>
+    </div>
+    <div class="role-content">
+        <strong>{{ user.admin_profile.get_role_display }}</strong>
+        <p>
+            {% if user.admin_profile.role == 'department_admin' %}
+                You can create and view machine requests. Only Super Admin can approve them.
+            {% elif user.admin_profile.role == 'inventory_admin' %}
+                You can review machine requests and notify Super Admin for approval.
+            {% else %}
+                You have full access to all machine requests and can approve them.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="filter-card">
+    <div class="filter-header">
+        <i class="fas fa-filter"></i> Filter Requests
+    </div>
+    <div class="filter-body">
+        <form method="get" class="filter-form">
+            <div class="filter-group">
+                <label><i class="fas fa-toggle-on"></i> Status</label>
+                <select name="status" class="form-select">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>⏱️ Pending</option>
+                    <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>✅ Approved</option>
+                    <option value="denied" {% if status_filter == 'denied' %}selected{% endif %}>❌ Denied</option>
+                    <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>🔄 In Progress</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>✔️ Completed</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-filter">
+                <i class="fas fa-search"></i> Apply Filter
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Machine Requests Table -->
+<div class="requests-card">
+    <div class="requests-header">
+        <i class="fas fa-list"></i> All Machine Requests
+    </div>
+    <div class="requests-body">
+        <div class="table-responsive">
+            <table class="requests-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Request Number</th>
+                        <th>Type</th>
+                        <th>Machine</th>
+                        <th>Urgency</th>
+                        <th>Status</th>
+                        <th>Requested By</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for machine_request in machine_requests %}
+                    <tr class="request-row">
+                        <td class="row-number">{{ forloop.counter }}</td>
+                        <td class="request-number">
+                            <strong>{{ machine_request.request_number }}</strong>
+                        </td>
+                        <td>
+                            <span class="type-badge 
+                                {% if machine_request.request_type == 'new_purchase' %}type-purchase
+                                {% elif machine_request.request_type == 'repair' %}type-repair
+                                {% else %}type-maintenance{% endif %}">
+                                <i class="fas 
+                                    {% if machine_request.request_type == 'new_purchase' %}fa-shopping-cart
+                                    {% elif machine_request.request_type == 'repair' %}fa-wrench
+                                    {% else %}fa-tools{% endif %}"></i>
+                                {{ machine_request.get_request_type_display }}
+                            </span>
+                        </td>
+                        <td class="machine-type">
+                            <i class="fas fa-industry"></i>
+                            {{ machine_request.get_machine_type_display }}
+                        </td>
+                        <td>
+                            <span class="urgency-badge 
+                                {% if machine_request.urgency == 'critical' %}urgency-critical
+                                {% elif machine_request.urgency == 'high' %}urgency-high
+                                {% elif machine_request.urgency == 'medium' %}urgency-medium
+                                {% else %}urgency-low{% endif %}">
+                                <i class="fas 
+                                    {% if machine_request.urgency == 'critical' %}fa-exclamation-circle
+                                    {% elif machine_request.urgency == 'high' %}fa-exclamation-triangle
+                                    {% else %}fa-info-circle{% endif %}"></i>
+                                {{ machine_request.get_urgency_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="status-badge 
+                                {% if machine_request.status == 'pending' %}status-pending
+                                {% elif machine_request.status == 'approved' %}status-approved
+                                {% elif machine_request.status == 'denied' %}status-denied
+                                {% elif machine_request.status == 'in_progress' %}status-progress
+                                {% elif machine_request.status == 'completed' %}status-completed
+                                {% endif %}">
+                                <i class="fas 
+                                    {% if machine_request.status == 'pending' %}fa-clock
+                                    {% elif machine_request.status == 'approved' %}fa-check-circle
+                                    {% elif machine_request.status == 'denied' %}fa-times-circle
+                                    {% elif machine_request.status == 'in_progress' %}fa-spinner
+                                    {% elif machine_request.status == 'completed' %}fa-check-double
+                                    {% endif %}"></i>
+                                {{ machine_request.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="requester-info">
+                            <div class="requester-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span>{{ machine_request.requested_by.name }}</span>
+                        </td>
+                        <td class="request-date">{{ machine_request.date_requested|date:"M d, Y" }}</td>
+                        <td class="actions-cell">
+                            <a href="{% url 'machine_request_detail' machine_request.pk %}" 
+                               class="action-btn btn-view" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            
+                            <!-- UPDATED: Inventory Admin can notify -->
+                            {% if user.admin_profile.role == 'inventory_admin' %}
+                                {% if machine_request.status == 'pending' %}
+                                <a href="{% url 'machine_request_notify' machine_request.pk %}" 
+                                   class="action-btn btn-notify" title="Notify Super Admin">
+                                    <i class="fas fa-bell"></i>
+                                </a>
+                                {% endif %}
+                            {% endif %}
+                            
+                            <!-- UPDATED: Only Super Admin can approve -->
+                            {% if user.admin_profile.role == 'super_admin' %}
+                                {% if machine_request.status == 'pending' %}
+                                <a href="{% url 'machine_request_approve' machine_request.pk %}" 
+                                   class="action-btn btn-approve" title="Process Request">
+                                    <i class="fas fa-check"></i>
+                                </a>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <div class="empty-icon">
+                                    <i class="fas fa-cog"></i>
+                                </div>
+                                <h4>No Machine Requests Found</h4>
+                                <p>There are no machine requests matching your criteria.</p>
+                                {% if user.admin_profile.role == 'department_admin' or user.admin_profile.role == 'super_admin' %}
+                                <a href="{% url 'machine_request_create' %}" class="btn-create-first">
+                                    <i class="fas fa-plus"></i> Create First Request
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Statistics Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: white;
+    flex-shrink: 0;
+}
+
+.stat-pending .stat-icon {
+    background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+}
+
+.stat-approved .stat-icon {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+}
+
+.stat-progress .stat-icon {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.stat-completed .stat-icon {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: #333;
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #666;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Role Alert */
+.role-alert {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    animation: fadeIn 0.6s ease-out;
+}
+
+.role-department {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-left: 5px solid #2196f3;
+}
+
+.role-inventory {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    border-left: 5px solid #4caf50;
+}
+
+.role-super {
+    background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+    border-left: 5px solid #6b2c91;
+}
+
+.role-icon {
+    width: 50px;
+    height: 50px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #6b2c91;
+    flex-shrink: 0;
+}
+
+.role-content {
+    flex: 1;
+}
+
+.role-content strong {
+    display: block;
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.role-content p {
+    margin: 0;
+    color: #555;
+    font-size: 14px;
+}
+
+/* Filter Card */
+.filter-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-bottom: 25px;
+    animation: fadeIn 0.7s ease-out;
+}
+
+.filter-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 15px 25px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.filter-header i {
+    margin-right: 10px;
+}
+
+.filter-body {
+    padding: 20px 25px;
+}
+
+.filter-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 15px;
+}
+
+.filter-group {
+    flex: 1;
+}
+
+.filter-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.filter-group label i {
+    color: #6b2c91;
+}
+
+.form-select {
+    width: 100%;
+    padding: 10px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+.form-select:focus {
+    border-color: #6b2c91;
+    background: white;
+    box-shadow: 0 0 0 0.2rem rgba(107, 44, 145, 0.15);
+    outline: none;
+}
+
+.btn-filter {
+    padding: 10px 25px;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.btn-filter:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(107, 44, 145, 0.3);
+}
+
+.btn-filter i {
+    margin-right: 8px;
+}
+
+/* Requests Card */
+.requests-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    animation: fadeIn 0.8s ease-out;
+}
+
+.requests-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 20px 25px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.requests-header i {
+    margin-right: 10px;
+}
+
+.requests-body {
+    padding: 0;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Requests Table */
+.requests-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.requests-table thead {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.requests-table th {
+    padding: 15px 12px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 13px;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #6b2c91;
+    white-space: nowrap;
+}
+
+.requests-table tbody tr {
+    border-bottom: 1px solid #f0f0f0;
+    transition: all 0.3s ease;
+}
+
+.requests-table tbody tr:hover {
+    background: #f8f9fa;
+    transform: scale(1.01);
+}
+
+.requests-table td {
+    padding: 15px 12px;
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.row-number {
+    font-weight: 700;
+    color: #6b2c91;
+    font-size: 16px;
+}
+
+.request-number strong {
+    color: #6b2c91;
+    font-size: 15px;
+}
+
+.machine-type {
+    color: #555;
+    font-weight: 600;
+}
+
+.machine-type i {
+    color: #6b2c91;
+    margin-right: 6px;
+}
+
+/* Type Badge */
+.type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 12px;
+    color: white;
+    white-space: nowrap;
+}
+
+.type-purchase {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+}
+
+.type-repair {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.type-maintenance {
+    background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+}
+
+/* Urgency Badge */
+.urgency-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 12px;
+    color: white;
+    white-space: nowrap;
+}
+
+.urgency-critical {
+    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+    animation: pulse 2s infinite;
+}
+
+.urgency-high {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.urgency-medium {
+    background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+}
+
+.urgency-low {
+    background: linear-gradient(135deg, #9e9e9e 0%, #757575 100%);
+}
+
+/* Status Badge */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 12px;
+    color: white;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+    color: #333;
+}
+
+.status-approved {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+}
+
+.status-denied {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.status-progress {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.status-completed {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+}
+
+/* Requester Info */
+.requester-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.requester-avatar {
+    width: 35px;
+    height: 35px;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.requester-info span {
+    font-weight: 600;
+    color: #333;
+}
+
+/* Request Date */
+.request-date {
+    color: #666;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Action Buttons */
+.actions-cell {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-start;
+}
+
+.action-btn {
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    color: white;
+}
+
+.btn-view {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+}
+
+.btn-notify {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.btn-approve {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 20px auto;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+}
+
+.empty-state h4 {
+    color: #333;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.empty-state p {
+    color: #666;
+    margin-bottom: 20px;
+}
+
+.btn-create-first {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+.btn-create-first:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(107, 44, 145, 0.3);
+    color: white;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 10px rgba(244, 67, 54, 0);
+    }
+}
+
+/* Staggered Animation */
+.request-row {
+    animation: fadeIn 0.5s ease-out;
+}
+
+.request-row:nth-child(1) { animation-delay: 0.1s; }
+.request-row:nth-child(2) { animation-delay: 0.15s; }
+.request-row:nth-child(3) { animation-delay: 0.2s; }
+.request-row:nth-child(4) { animation-delay: 0.25s; }
+.request-row:nth-child(5) { animation-delay: 0.3s; }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .btn-filter {
+        width: 100%;
+    }
+    
+    .requests-table {
+        font-size: 12px;
+    }
+    
+    .requests-table th,
+    .requests-table td {
+        padding: 10px 8px;
+    }
+    
+    .actions-cell {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}

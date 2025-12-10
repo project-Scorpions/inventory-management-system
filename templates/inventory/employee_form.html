@@ -1,0 +1,574 @@
+<!-- templates/inventory/employee_form.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - LiongTrack{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2><i class="fas fa-user-plus"></i> {{ title }}</h2>
+    <a href="{% url 'employee_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card employee-form-card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="fas fa-id-card"></i> Employee Information Form</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" class="employee-form">
+                    {% csrf_token %}
+                    
+                    <!-- Basic Information Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-user"></i> Basic Information
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.employee_name.id_for_label }}" class="form-label">
+                                        <i class="fas fa-user"></i> Full Name <span class="required">*</span>
+                                    </label>
+                                    {{ form.employee_name }}
+                                    {% if form.employee_name.errors %}
+                                        <div class="error-message">{{ form.employee_name.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.staff_id.id_for_label }}" class="form-label">
+                                        <i class="fas fa-id-badge"></i> Staff ID <span class="required">*</span>
+                                    </label>
+                                    {{ form.staff_id }}
+                                    {% if form.staff_id.errors %}
+                                        <div class="error-message">{{ form.staff_id.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.position.id_for_label }}" class="form-label">
+                                        <i class="fas fa-briefcase"></i> Position <span class="required">*</span>
+                                    </label>
+                                    {{ form.position }}
+                                    {% if form.position.errors %}
+                                        <div class="error-message">{{ form.position.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.department.id_for_label }}" class="form-label">
+                                        <i class="fas fa-building"></i> Department
+                                    </label>
+                                    {{ form.department }}
+                                    {% if form.department.errors %}
+                                        <div class="error-message">{{ form.department.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Information Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-address-book"></i> Contact Information
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label">
+                                        <i class="fas fa-envelope"></i> Email Address
+                                    </label>
+                                    {{ form.email }}
+                                    {% if form.email.errors %}
+                                        <div class="error-message">{{ form.email.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.phone_number.id_for_label }}" class="form-label">
+                                        <i class="fas fa-phone"></i> Phone Number
+                                    </label>
+                                    {{ form.phone_number }}
+                                    {% if form.phone_number.errors %}
+                                        <div class="error-message">{{ form.phone_number.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-group">
+                                <label for="{{ form.address.id_for_label }}" class="form-label">
+                                    <i class="fas fa-map-marker-alt"></i> Address
+                                </label>
+                                {{ form.address }}
+                                {% if form.address.errors %}
+                                    <div class="error-message">{{ form.address.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Emergency Contact Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-exclamation-triangle"></i> Emergency Contact
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.emergency_contact_name.id_for_label }}" class="form-label">
+                                        <i class="fas fa-user-shield"></i> Contact Name
+                                    </label>
+                                    {{ form.emergency_contact_name }}
+                                    {% if form.emergency_contact_name.errors %}
+                                        <div class="error-message">{{ form.emergency_contact_name.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.emergency_contact_number.id_for_label }}" class="form-label">
+                                        <i class="fas fa-phone-alt"></i> Contact Number
+                                    </label>
+                                    {{ form.emergency_contact_number }}
+                                    {% if form.emergency_contact_number.errors %}
+                                        <div class="error-message">{{ form.emergency_contact_number.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.emergency_contact_relationship.id_for_label }}" class="form-label">
+                                        <i class="fas fa-heart"></i> Relationship
+                                    </label>
+                                    {{ form.emergency_contact_relationship }}
+                                    {% if form.emergency_contact_relationship.errors %}
+                                        <div class="error-message">{{ form.emergency_contact_relationship.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Employment Details Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-file-contract"></i> Employment Details
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.date_hired.id_for_label }}" class="form-label">
+                                        <i class="fas fa-calendar-plus"></i> Date Hired
+                                    </label>
+                                    {{ form.date_hired }}
+                                    {% if form.date_hired.errors %}
+                                        <div class="error-message">{{ form.date_hired.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.employment_status.id_for_label }}" class="form-label">
+                                        <i class="fas fa-user-tag"></i> Employment Status
+                                    </label>
+                                    {{ form.employment_status }}
+                                    {% if form.employment_status.errors %}
+                                        <div class="error-message">{{ form.employment_status.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <div class="form-group">
+                                    <label for="{{ form.daily_rate.id_for_label }}" class="form-label">
+                                        <i class="fas fa-money-bill-wave"></i> Daily Rate (₱)
+                                    </label>
+                                    {{ form.daily_rate }}
+                                    {% if form.daily_rate.errors %}
+                                        <div class="error-message">{{ form.daily_rate.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Skills and Notes Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-star"></i> Skills & Additional Notes
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-group">
+                                <label for="{{ form.skills.id_for_label }}" class="form-label">
+                                    <i class="fas fa-certificate"></i> Skills / Specializations
+                                </label>
+                                {{ form.skills }}
+                                {% if form.skills.errors %}
+                                    <div class="error-message">{{ form.skills.errors }}</div>
+                                {% endif %}
+                                <small class="form-text">List the employee's key skills and areas of expertise</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-group">
+                                <label for="{{ form.notes.id_for_label }}" class="form-label">
+                                    <i class="fas fa-sticky-note"></i> Additional Notes
+                                </label>
+                                {{ form.notes }}
+                                {% if form.notes.errors %}
+                                    <div class="error-message">{{ form.notes.errors }}</div>
+                                {% endif %}
+                                <small class="form-text">Any other important information about the employee</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status Options Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="fas fa-toggle-on"></i> Status Options
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="checkbox-card">
+                                    <div class="checkbox-wrapper">
+                                        {{ form.is_senior_pwd }}
+                                        <label class="checkbox-label" for="{{ form.is_senior_pwd.id_for_label }}">
+                                            <i class="fas fa-accessible-icon"></i>
+                                            <span>Senior Citizen / PWD</span>
+                                        </label>
+                                    </div>
+                                    <small class="form-text">Check if employee is a senior citizen or person with disability</small>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="checkbox-card active-card">
+                                    <div class="checkbox-wrapper">
+                                        {{ form.is_active }}
+                                        <label class="checkbox-label" for="{{ form.is_active.id_for_label }}">
+                                            <i class="fas fa-check-circle"></i>
+                                            <span>Active Employee</span>
+                                        </label>
+                                    </div>
+                                    <small class="form-text">Uncheck to mark employee as inactive</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <a href="{% url 'employee_list' %}" class="btn btn-cancel">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-submit">
+                            <i class="fas fa-save"></i> Save Employee
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Form Card */
+.employee-form-card {
+    border: none;
+    box-shadow: 0 8px 25px rgba(107, 44, 145, 0.15);
+    border-radius: 15px;
+    animation: fadeIn 0.5s ease-out;
+}
+
+.employee-form-card .card-header {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    border-radius: 15px 15px 0 0;
+    padding: 25px 30px;
+    border: none;
+}
+
+.employee-form-card .card-header h4 {
+    margin: 0;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.employee-form-card .card-body {
+    padding: 40px;
+}
+
+/* Form Sections */
+.form-section {
+    margin-bottom: 35px;
+    animation: slideIn 0.6s ease-out;
+}
+
+.section-header {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #6b2c91;
+    margin-bottom: 25px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid #d4af37;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 0;
+}
+
+.form-label {
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+}
+
+.form-label i {
+    color: #6b2c91;
+}
+
+.required {
+    color: #dc3545;
+    font-weight: 800;
+}
+
+.form-control, .form-select {
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #6b2c91;
+    box-shadow: 0 0 0 0.2rem rgba(107, 44, 145, 0.15);
+    transform: translateY(-2px);
+}
+
+textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.form-text {
+    color: #6c757d;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 5px;
+    display: block;
+}
+
+/* Error Messages */
+.error-message {
+    color: #dc3545;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.error-message::before {
+    content: "⚠";
+}
+
+/* Checkbox Cards */
+.checkbox-card {
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.05), rgba(142, 68, 173, 0.05));
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.3s;
+    height: 100%;
+}
+
+.checkbox-card:hover {
+    border-color: #6b2c91;
+    box-shadow: 0 5px 15px rgba(107, 44, 145, 0.1);
+    transform: translateY(-3px);
+}
+
+.checkbox-card.active-card {
+    background: linear-gradient(135deg, rgba(40, 167, 69, 0.05), rgba(32, 201, 151, 0.05));
+}
+
+.checkbox-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.checkbox-wrapper input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    accent-color: #6b2c91;
+}
+
+.checkbox-label {
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.05rem;
+}
+
+.checkbox-label i {
+    color: #6b2c91;
+    font-size: 1.2rem;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+    padding-top: 30px;
+    border-top: 2px solid #e0e0e0;
+}
+
+.btn-cancel {
+    background: linear-gradient(135deg, #6c757d, #5a6268);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-cancel:hover {
+    background: linear-gradient(135deg, #5a6268, #495057);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(108, 117, 125, 0.3);
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    border: none;
+    padding: 12px 35px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 1rem;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-submit::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn-submit:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(107, 44, 145, 0.4);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .employee-form-card .card-body {
+        padding: 25px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .btn-cancel, .btn-submit {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

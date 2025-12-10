@@ -1,0 +1,773 @@
+<!-- templates/inventory/employee_task_detail.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Task Details - {{ task.task_number }}{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2><i class="fas fa-clipboard-check"></i> Task Details</h2>
+    <div>
+        <a href="{% url 'employee_task_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to List
+        </a>
+        <a href="{% url 'employee_task_update' task.pk %}" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Update Task
+        </a>
+    </div>
+</div>
+
+<!-- Task Header Banner -->
+<div class="task-banner 
+    {% if task.status == 'pending' %}banner-pending
+    {% elif task.status == 'in_progress' %}banner-progress
+    {% elif task.status == 'completed' %}banner-completed
+    {% else %}banner-passed{% endif %} mb-4">
+    <div class="banner-content">
+        <div class="banner-icon">
+            <i class="fas 
+                {% if task.status == 'pending' %}fa-clock
+                {% elif task.status == 'in_progress' %}fa-spinner
+                {% elif task.status == 'completed' %}fa-check-circle
+                {% else %}fa-exchange-alt{% endif %}"></i>
+        </div>
+        <div class="banner-info">
+            <h3>{{ task.task_number }}</h3>
+            <p>Status: <strong>{{ task.get_status_display }}</strong></p>
+        </div>
+        <div class="banner-priority">
+            <span class="priority-badge 
+                {% if task.priority == 'high' %}priority-high
+                {% elif task.priority == 'medium' %}priority-medium
+                {% else %}priority-low{% endif %}">
+                <i class="fas fa-flag"></i> {{ task.get_priority_display }} Priority
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Task Information -->
+    <div class="col-md-8">
+        <div class="card task-info-card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Task Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="detail-section">
+                    <div class="detail-label">
+                        <i class="fas fa-user"></i> Assigned To
+                    </div>
+                    <div class="detail-value">
+                        <div class="employee-badge">
+                            <div class="employee-avatar-small">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">{{ task.assigned_to.employee_name }}</h6>
+                                <div class="employee-tags">
+                                    <span class="tag tag-position">{{ task.assigned_to.get_position_display }}</span>
+                                    <span class="tag tag-department">{{ task.assigned_to.department }}</span>
+                                    <span class="tag tag-id">ID: {{ task.assigned_to.staff_id }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <div class="detail-label">
+                        <i class="fas fa-align-left"></i> Task Description
+                    </div>
+                    <div class="detail-value">
+                        <div class="description-box">
+                            {{ task.task_description }}
+                        </div>
+                    </div>
+                </div>
+                
+                {% if task.workflow_notes %}
+                <div class="detail-section">
+                    <div class="detail-label">
+                        <i class="fas fa-sticky-note"></i> Workflow Notes
+                    </div>
+                    <div class="detail-value">
+                        <div class="notes-box">
+                            {{ task.workflow_notes|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if task.passed_to %}
+                <div class="detail-section passed-section">
+                    <div class="detail-label">
+                        <i class="fas fa-arrow-right"></i> Passed To
+                    </div>
+                    <div class="detail-value">
+                        <div class="passed-badge">
+                            <div class="employee-avatar-small">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1 text-success">{{ task.passed_to.employee_name }}</h6>
+                                <div class="employee-tags">
+                                    <span class="tag tag-position">{{ task.passed_to.get_position_display }}</span>
+                                    <span class="tag tag-department">{{ task.passed_to.department }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="timestamps-section">
+                    <h6 class="section-title"><i class="fas fa-history"></i> Timestamps</h6>
+                    <div class="timestamp-grid">
+                        <div class="timestamp-item">
+                            <div class="timestamp-icon created">
+                                <i class="fas fa-plus"></i>
+                            </div>
+                            <div>
+                                <strong>Created</strong>
+                                <p>{{ task.created_at|date:"M d, Y h:i A" }}</p>
+                                <small>By {{ task.created_by.name }}</small>
+                            </div>
+                        </div>
+                        
+                        {% if task.started_at %}
+                        <div class="timestamp-item">
+                            <div class="timestamp-icon started">
+                                <i class="fas fa-play"></i>
+                            </div>
+                            <div>
+                                <strong>Started</strong>
+                                <p>{{ task.started_at|date:"M d, Y h:i A" }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if task.completed_at %}
+                        <div class="timestamp-item">
+                            <div class="timestamp-icon completed">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div>
+                                <strong>Completed</strong>
+                                <p>{{ task.completed_at|date:"M d, Y h:i A" }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Employee Information Sidebar -->
+    <div class="col-md-4">
+        <!-- Employee Card -->
+        <div class="card employee-card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user"></i> Assigned Employee</h5>
+            </div>
+            <div class="card-body">
+                <div class="employee-profile">
+                    <div class="employee-avatar-large">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <h5 class="employee-name-large">{{ task.assigned_to.employee_name }}</h5>
+                    
+                    {% if task.assigned_to.is_active %}
+                    <span class="status-badge active"><i class="fas fa-check-circle"></i> Active</span>
+                    {% else %}
+                    <span class="status-badge inactive"><i class="fas fa-times-circle"></i> Inactive</span>
+                    {% endif %}
+                </div>
+                
+                <div class="employee-details">
+                    <div class="detail-row">
+                        <span class="detail-icon"><i class="fas fa-id-badge"></i></span>
+                        <div>
+                            <small>Staff ID</small>
+                            <strong>{{ task.assigned_to.staff_id }}</strong>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-icon"><i class="fas fa-briefcase"></i></span>
+                        <div>
+                            <small>Position</small>
+                            <strong>{{ task.assigned_to.get_position_display }}</strong>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-icon"><i class="fas fa-building"></i></span>
+                        <div>
+                            <small>Department</small>
+                            <strong>{{ task.assigned_to.department }}</strong>
+                        </div>
+                    </div>
+                </div>
+                
+                <a href="{% url 'employee_detail' task.assigned_to.pk %}" class="btn btn-profile">
+                    <i class="fas fa-user-circle"></i> View Full Profile
+                </a>
+            </div>
+        </div>
+        
+        <!-- Timeline Card -->
+        <div class="card timeline-card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-history"></i> Task Timeline</h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <!-- Created -->
+                    <div class="timeline-item">
+                        <div class="timeline-icon bg-primary">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h6>Task Created</h6>
+                            <p class="mb-0 text-muted">{{ task.created_at|date:"M d, Y h:i A" }}</p>
+                            <small class="text-muted">By {{ task.created_by.name }}</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Started -->
+                    {% if task.started_at %}
+                    <div class="timeline-item">
+                        <div class="timeline-icon bg-info">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h6>Work Started</h6>
+                            <p class="mb-0 text-muted">{{ task.started_at|date:"M d, Y h:i A" }}</p>
+                            <small class="text-muted">By {{ task.assigned_to.employee_name }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Passed -->
+                    {% if task.passed_to %}
+                    <div class="timeline-item">
+                        <div class="timeline-icon bg-warning">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h6>Task Passed</h6>
+                            <p class="mb-0 text-muted">{{ task.updated_at|date:"M d, Y h:i A" }}</p>
+                            <small class="text-muted">To {{ task.passed_to.employee_name }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Completed -->
+                    {% if task.completed_at %}
+                    <div class="timeline-item">
+                        <div class="timeline-icon bg-success">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h6>Task Completed</h6>
+                            <p class="mb-0 text-muted">{{ task.completed_at|date:"M d, Y h:i A" }}</p>
+                            <small class="text-muted">By {{ task.assigned_to.employee_name }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Task Banner */
+.task-banner {
+    border-radius: 15px;
+    padding: 30px;
+    color: white;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    animation: fadeIn 0.5s ease-out;
+}
+
+.task-banner.banner-pending {
+    background: linear-gradient(135deg, #f0ad4e, #ec971f);
+}
+
+.task-banner.banner-progress {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+}
+
+.task-banner.banner-completed {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.task-banner.banner-passed {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+}
+
+.banner-content {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.banner-icon {
+    width: 80px;
+    height: 80px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+}
+
+.banner-info {
+    flex: 1;
+}
+
+.banner-info h3 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.banner-info p {
+    margin: 0;
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.banner-priority {
+    margin-left: auto;
+}
+
+.priority-badge {
+    display: inline-block;
+    padding: 12px 25px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 1rem;
+    background: rgba(255,255,255,0.3);
+    backdrop-filter: blur(10px);
+}
+
+/* Task Info Card */
+.task-info-card {
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    animation: slideIn 0.6s ease-out;
+}
+
+.task-info-card .card-header {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    font-weight: 700;
+    border: none;
+}
+
+/* Detail Sections */
+.detail-section {
+    margin-bottom: 25px;
+    padding-bottom: 25px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.detail-section:last-of-type {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #6b2c91;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.detail-value {
+    padding-left: 0;
+}
+
+/* Employee Badge */
+.employee-badge, .passed-badge {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.05), rgba(142, 68, 173, 0.05));
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid #e0e0e0;
+}
+
+.employee-avatar-small {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #6b2c91, #d4af37);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+.employee-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag {
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.tag-position {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+}
+
+.tag-department {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+    color: white;
+}
+
+.tag-id {
+    background: linear-gradient(135deg, #6c757d, #5a6268);
+    color: white;
+}
+
+/* Description & Notes Boxes */
+.description-box, .notes-box {
+    background: #f8f9fa;
+    border-left: 4px solid #d4af37;
+    padding: 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.notes-box {
+    border-left-color: #6b2c91;
+}
+
+/* Timestamps Section */
+.timestamps-section {
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.05), rgba(212, 175, 55, 0.05));
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 20px;
+}
+
+.section-title {
+    font-weight: 800;
+    color: #6b2c91;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.timestamp-grid {
+    display: grid;
+    gap: 15px;
+}
+
+.timestamp-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.timestamp-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.timestamp-icon.created {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+}
+
+.timestamp-icon.started {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+}
+
+.timestamp-icon.completed {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.timestamp-item strong {
+    display: block;
+    font-weight: 800;
+    color: #2c3e50;
+}
+
+.timestamp-item p {
+    margin: 5px 0 0;
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.timestamp-item small {
+    color: #6c757d;
+}
+
+/* Employee Sidebar Card */
+.employee-card {
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    animation: fadeIn 0.7s ease-out;
+}
+
+.employee-card .card-header {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    font-weight: 700;
+    border: none;
+}
+
+.employee-profile {
+    text-align: center;
+    padding: 20px 0;
+}
+
+.employee-avatar-large {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #6b2c91, #d4af37);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 4rem;
+    margin-bottom: 15px;
+    box-shadow: 0 5px 20px rgba(107, 44, 145, 0.3);
+}
+
+.employee-name-large {
+    font-weight: 800;
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.status-badge.active {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.status-badge.inactive {
+    background: linear-gradient(135deg, #6c757d, #5a6268);
+    color: white;
+}
+
+.employee-details {
+    margin: 20px 0;
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+.detail-icon {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.detail-row small {
+    display: block;
+    color: #6c757d;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.detail-row strong {
+    display: block;
+    color: #2c3e50;
+    font-weight: 700;
+}
+
+.btn-profile {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 25px;
+    font-weight: 700;
+    width: 100%;
+    transition: all 0.3s;
+}
+
+.btn-profile:hover {
+    background: linear-gradient(135deg, #8e44ad, #6b2c91);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(107, 44, 145, 0.3);
+}
+
+/* Timeline Card */
+.timeline-card {
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    animation: fadeIn 0.8s ease-out;
+}
+
+.timeline-card .card-header {
+    background: linear-gradient(135deg, #d4af37, #f0c55e);
+    color: white;
+    font-weight: 700;
+    border: none;
+}
+
+/* Timeline Styles */
+.timeline {
+    position: relative;
+    padding-left: 50px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 30px;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #6b2c91, #d4af37);
+}
+
+.timeline-icon {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    border: 4px solid white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.timeline-icon.bg-primary {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+}
+
+.timeline-icon.bg-info {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+}
+
+.timeline-icon.bg-warning {
+    background: linear-gradient(135deg, #f0ad4e, #ec971f);
+}
+
+.timeline-icon.bg-success {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.timeline-content h6 {
+    margin-bottom: 5px;
+    font-weight: 800;
+    color: #2c3e50;
+}
+
+.timeline-content p {
+    margin-bottom: 3px;
+    font-weight: 600;
+}
+
+.timeline-content small {
+    color: #6c757d;
+    font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .banner-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .banner-priority {
+        margin-left: 0;
+        margin-top: 15px;
+    }
+}
+</style>
+{% endblock %}

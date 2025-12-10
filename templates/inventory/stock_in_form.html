@@ -1,0 +1,501 @@
+<!-- templates/inventory/stock_in_form.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Add Stock In - LiongTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <div class="header-title">
+            <div class="title-icon">
+                <i class="fas fa-arrow-down"></i>
+            </div>
+            <div class="title-text">
+                <h1>Record Stock In</h1>
+                <div class="subtitle">Add incoming stock to inventory</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'stock_in_list' %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="form-container">
+    <div class="form-card">
+        <div class="card-header">
+            <i class="fas fa-edit"></i> Stock In Information
+        </div>
+        <div class="card-body">
+            <form method="post" class="stock-form">
+                {% csrf_token %}
+                
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-box"></i> Product Details
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.product.id_for_label }}" class="form-label">
+                                <i class="fas fa-box"></i> Product
+                                <span class="required">*</span>
+                            </label>
+                            {{ form.product }}
+                            {% if form.product.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.product.errors }}
+                                </div>
+                            {% endif %}
+                            <div class="field-hint">Select the product to add stock</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ form.unit.id_for_label }}" class="form-label">
+                                <i class="fas fa-ruler"></i> Unit
+                                <span class="required">*</span>
+                            </label>
+                            {{ form.unit }}
+                            {% if form.unit.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.unit.errors }}
+                                </div>
+                            {% endif %}
+                            <div class="field-hint">Unit of measurement</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-calculator"></i> Quantity Information
+                    </div>
+                    <div class="form-row three-columns">
+                        <div class="form-group">
+                            <label for="{{ form.quantity.id_for_label }}" class="form-label">
+                                <i class="fas fa-hashtag"></i> Quantity
+                                <span class="required">*</span>
+                            </label>
+                            {{ form.quantity }}
+                            {% if form.quantity.errors %}
+                                <div class="error-message">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ form.quantity.errors }}
+                                </div>
+                            {% endif %}
+                            <div class="field-hint">Primary quantity</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ form.quantity_meters.id_for_label }}" class="form-label">
+                                <i class="fas fa-ruler-horizontal"></i> Quantity (Meters)
+                            </label>
+                            {{ form.quantity_meters }}
+                            <div class="field-hint">Optional measurement</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ form.quantity_klg.id_for_label }}" class="form-label">
+                                <i class="fas fa-weight"></i> Quantity (KG)
+                            </label>
+                            {{ form.quantity_klg }}
+                            <div class="field-hint">Optional weight</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-info-circle"></i> Additional Information
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.date_in.id_for_label }}" class="form-label">
+                            <i class="fas fa-calendar-alt"></i> Date In
+                            <span class="required">*</span>
+                        </label>
+                        {{ form.date_in }}
+                        {% if form.date_in.errors %}
+                            <div class="error-message">
+                                <i class="fas fa-exclamation-circle"></i>
+                                {{ form.date_in.errors }}
+                            </div>
+                        {% endif %}
+                        <div class="field-hint">Date when stock was received</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.remarks.id_for_label }}" class="form-label">
+                            <i class="fas fa-comment-alt"></i> Remarks
+                        </label>
+                        {{ form.remarks }}
+                        <div class="field-hint">Add any additional notes or comments</div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <a href="{% url 'stock_in_list' %}" class="btn-cancel">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-save"></i> Record Stock In
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+* {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Page Header */
+.page-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(107, 44, 145, 0.3);
+    animation: fadeIn 0.5s ease-out;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.title-icon {
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+.title-icon i {
+    font-size: 36px;
+    color: white;
+}
+
+.title-text h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+}
+
+.subtitle {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.95);
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 15px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    background: rgba(255, 255, 255, 0.9);
+    color: #6b2c91;
+}
+
+.btn-back:hover {
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    color: #6b2c91;
+}
+
+/* Form Container */
+.form-container {
+    max-width: 900px;
+    margin: 0 auto;
+    animation: slideUp 0.6s ease-out;
+}
+
+.form-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 20px 25px;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.card-header i {
+    margin-right: 10px;
+}
+
+.card-body {
+    padding: 35px;
+}
+
+/* Form Styles */
+.stock-form {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.form-section {
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 25px;
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.02) 0%, rgba(212, 175, 55, 0.02) 100%);
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #6b2c91;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #d4af37;
+}
+
+.section-title i {
+    font-size: 20px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.form-row.three-columns {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #333;
+}
+
+.form-label i {
+    color: #6b2c91;
+    font-size: 16px;
+}
+
+.required {
+    color: #e74c3c;
+    font-weight: 700;
+}
+
+.form-group select,
+.form-group input,
+.form-group textarea {
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.form-group select:focus,
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #6b2c91;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(107, 44, 145, 0.1);
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.field-hint {
+    font-size: 13px;
+    color: #666;
+    font-weight: 600;
+    margin-top: -5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.field-hint::before {
+    content: "ℹ️";
+    font-size: 12px;
+}
+
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    background: linear-gradient(135deg, #ffe5e5 0%, #ffcccb 100%);
+    border-left: 4px solid #e74c3c;
+    border-radius: 6px;
+    color: #c0392b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.error-message i {
+    font-size: 16px;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 15px;
+    padding-top: 25px;
+    border-top: 2px solid #e0e0e0;
+}
+
+.btn-cancel,
+.btn-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 30px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 16px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-cancel {
+    background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+    color: white;
+}
+
+.btn-cancel:hover {
+    background: linear-gradient(135deg, #7f8c8d 0%, #6c7a7b 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    color: white;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+}
+
+.btn-submit:hover {
+    background: linear-gradient(135deg, #229954 0%, #1e8449 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .btn-back {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .card-body {
+        padding: 25px 20px;
+    }
+
+    .form-row,
+    .form-row.three-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .btn-cancel,
+    .btn-submit {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

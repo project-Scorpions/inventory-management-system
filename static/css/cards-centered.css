@@ -1,0 +1,378 @@
+/* static/css/cards-centered.css */
+/* Centered card styling to match dashboard design */
+
+/* Card headers centered */
+.card .card-header {
+    text-align: center !important;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b59b6 100%) !important;
+    color: white !important;
+    font-weight: 600;
+    padding: 20px;
+    border-radius: 10px 10px 0 0 !important;
+    font-size: 1.1rem;
+}
+
+/* Exception for card headers with specific background colors */
+.card-header.bg-danger,
+.card-header.bg-success,
+.card-header.bg-warning,
+.card-header.bg-info,
+.card-header.bg-primary {
+    background: none !important;
+}
+
+/* Card bodies with form content should remain left-aligned */
+.card-body form,
+.card-body table,
+.card-body .table-responsive {
+    text-align: left;
+}
+
+/* But info cards and profile cards should be centered */
+.card-body.text-center,
+.profile-card .card-body,
+.info-card .card-body {
+    text-align: center !important;
+}
+
+/* Empty states centered */
+.empty-state {
+    text-align: center !important;
+    padding: 60px 20px;
+    color: #6c757d;
+}
+
+.empty-state i {
+    font-size: 5rem;
+    opacity: 0.2;
+    margin-bottom: 20px;
+    display: block;
+}
+
+.empty-state h4 {
+    margin-bottom: 10px;
+    color: #495057;
+}
+
+/* Stat cards styled like dashboard */
+.stat-card {
+    border-radius: 10px;
+    padding: 25px;
+    color: white;
+    margin-bottom: 20px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.stat-card .stat-icon {
+    font-size: 3rem;
+    opacity: 0.8;
+}
+
+.stat-card .stat-content {
+    text-align: right;
+}
+
+.stat-card .stat-content h3 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin: 0;
+    line-height: 1;
+}
+
+.stat-card .stat-content p {
+    margin: 5px 0 0 0;
+    font-size: 1rem;
+    opacity: 0.9;
+}
+
+/* Stat card color variations */
+.stat-card.primary {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b59b6 100%);
+}
+
+.stat-card.success {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+}
+
+.stat-card.warning {
+    background: linear-gradient(135deg, #d4af37 0%, #f1c40f 100%);
+}
+
+.stat-card.danger {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.stat-card.info {
+    background: linear-gradient(135deg, #9b59b6 0%, #6b2c91 100%);
+}
+
+/* Profile cards */
+.profile-card .card-body {
+    padding: 30px;
+}
+
+.profile-card .user-avatar {
+    font-size: 5rem;
+    color: #6b2c91;
+    margin-bottom: 15px;
+}
+
+/* Info cards with icons */
+.info-card-icon {
+    font-size: 3rem;
+    color: #6b2c91;
+    margin-bottom: 15px;
+    display: inline-block;
+}
+
+/* Card badges */
+.card-badge {
+    display: inline-block;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 5px;
+}
+
+/* Statistics display in cards */
+.card-stats {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    padding: 20px 0;
+    border-top: 2px solid #f0f0f0;
+    margin-top: 20px;
+}
+
+.card-stats .stat-item h4 {
+    font-size: 2rem;
+    margin: 0;
+    color: #6b2c91;
+    font-weight: bold;
+}
+
+.card-stats .stat-item p {
+    margin: 5px 0 0 0;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+/* Card footers */
+.card-footer {
+    background-color: #f8f9fa;
+    border-top: 2px solid #e9ecef;
+    text-align: center;
+    padding: 15px;
+}
+
+/* Centered buttons in cards */
+.card-actions {
+    text-align: center;
+    padding: 15px 0;
+}
+
+.card-actions .btn {
+    margin: 5px;
+}
+
+/* Notification cards */
+.notification-card {
+    border-left: 4px solid #6b2c91;
+    margin-bottom: 15px;
+    transition: all 0.3s;
+}
+
+.notification-card:hover {
+    box-shadow: 0 4px 12px rgba(107, 44, 145, 0.2);
+    transform: translateX(5px);
+}
+
+/* Dashboard-style list items */
+.list-group-item-action {
+    transition: all 0.2s;
+}
+
+.list-group-item-action:hover {
+    background-color: rgba(107, 44, 145, 0.05);
+    border-left-color: #6b2c91;
+}
+
+/* Centered pagination */
+.pagination {
+    justify-content: center;
+}
+
+/* Feature cards */
+.feature-card {
+    text-align: center;
+    padding: 30px 20px;
+    border-radius: 10px;
+    transition: all 0.3s;
+    border: 2px solid #e9ecef;
+    height: 100%;
+}
+
+.feature-card:hover {
+    border-color: #6b2c91;
+    box-shadow: 0 4px 12px rgba(107, 44, 145, 0.15);
+    transform: translateY(-5px);
+}
+
+.feature-card .feature-icon {
+    font-size: 3rem;
+    color: #6b2c91;
+    margin-bottom: 15px;
+}
+
+.feature-card h5 {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.feature-card p {
+    color: #6c757d;
+    margin: 0;
+}
+
+/* Summary/Stats cards with colored backgrounds */
+.card.bg-primary .card-body,
+.card.bg-success .card-body,
+.card.bg-danger .card-body,
+.card.bg-warning .card-body,
+.card.bg-info .card-body {
+    text-align: center;
+    padding: 25px;
+}
+
+.card.bg-primary h3,
+.card.bg-success h3,
+.card.bg-danger h3,
+.card.bg-warning h3,
+.card.bg-info h3 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+.card.bg-primary p,
+.card.bg-success p,
+.card.bg-danger p,
+.card.bg-warning p,
+.card.bg-info p {
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* Purple and gold color overrides */
+.card.bg-primary {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b59b6 100%) !important;
+}
+
+.card.bg-warning {
+    background: linear-gradient(135deg, #d4af37 0%, #f1c40f 100%) !important;
+}
+
+.card.bg-info {
+    background: linear-gradient(135deg, #9b59b6 0%, #6b2c91 100%) !important;
+}
+
+/* Filter forms - keep left aligned */
+.card-body form {
+    text-align: left;
+}
+
+.card-body form .form-label {
+    text-align: left;
+    display: block;
+}
+
+/* Reports and analytics cards */
+.report-card h6 {
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+
+.report-card h3 {
+    font-size: 2.2rem;
+    font-weight: bold;
+}
+
+.report-card small {
+    opacity: 0.8;
+}
+
+/* Notification cards styling */
+.notification-card .card-body {
+    padding: 0;
+}
+
+.notification-item {
+    border-left: 4px solid #6b2c91;
+    transition: all 0.3s;
+}
+
+.notification-item:hover {
+    background-color: rgba(107, 44, 145, 0.05);
+}
+
+/* List group items */
+.list-group-item-action {
+    text-align: left;
+}
+
+/* Activity log items */
+.activity-log-item {
+    border-left: 3px solid #6b2c91;
+    margin-bottom: 10px;
+    padding: 15px;
+    background: white;
+    border-radius: 5px;
+    transition: all 0.3s;
+}
+
+.activity-log-item:hover {
+    box-shadow: 0 2px 8px rgba(107, 44, 145, 0.15);
+    transform: translateX(3px);
+}
+
+/* Timeline styling */
+.timeline-container {
+    text-align: left;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .stat-card .stat-icon {
+        font-size: 2rem;
+    }
+    
+    .stat-card .stat-content h3 {
+        font-size: 1.8rem;
+    }
+    
+    .card-stats {
+        flex-direction: column;
+    }
+    
+    .card-stats .stat-item {
+        margin-bottom: 15px;
+    }
+    
+    .card .card-header {
+        font-size: 1rem;
+        padding: 15px;
+    }
+}

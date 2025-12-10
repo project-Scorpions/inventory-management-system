@@ -1,0 +1,821 @@
+<!-- templates/inventory/request_detail.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Request Details - {{ request.request_number }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <div class="header-title">
+            <div class="title-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="title-text">
+                <h1>Material Request Details</h1>
+                <div class="subtitle">{{ request.request_number }}</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'request_list' %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+            
+            <!-- UPDATED: Inventory Admin can notify Super Admin -->
+            {% if user.admin_profile.role == 'inventory_admin' %}
+                {% if request.status == 'Pending' or request.status == 'Approved_Dep' %}
+                <a href="{% url 'request_notify' request.pk %}" class="btn-notify">
+                    <i class="fas fa-bell"></i> Notify Super Admin
+                </a>
+                {% endif %}
+            {% endif %}
+            
+            <!-- UPDATED: Only Super Admin can approve -->
+            {% if user.admin_profile.role == 'super_admin' %}
+                {% if request.status == 'Pending' or request.status == 'Approved_Dep' %}
+                <a href="{% url 'request_approve' request.pk %}" class="btn-approve">
+                    <i class="fas fa-check"></i> Approve Request
+                </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Role-based notices -->
+{% if user.admin_profile.role == 'department_admin' %}
+<div class="role-alert role-alert-info">
+    <div class="alert-icon">
+        <i class="fas fa-info-circle"></i>
+    </div>
+    <div class="alert-content">
+        <div class="alert-title">Department Admin View</div>
+        <div class="alert-text">You can view this request but cannot approve it. Only <strong>Super Admin</strong> can approve material requests.</div>
+    </div>
+</div>
+{% elif user.admin_profile.role == 'inventory_admin' %}
+<div class="role-alert role-alert-success">
+    <div class="alert-icon">
+        <i class="fas fa-check-circle"></i>
+    </div>
+    <div class="alert-content">
+        <div class="alert-title">Inventory Admin Access</div>
+        <div class="alert-text">You can review this request and check stock availability. Click <strong>"Notify Super Admin"</strong> to send approval notification.</div>
+    </div>
+</div>
+{% endif %}
+
+<div class="detail-container">
+    <div class="main-content">
+        <div class="detail-card">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i> Request Information
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-hashtag"></i> Request Number
+                        </div>
+                        <div class="info-value request-number">{{ request.request_number }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-user"></i> Employee
+                        </div>
+                        <div class="info-value">
+                            {{ request.employee.employee_name }}
+                            <span class="position-badge">{{ request.employee.get_position_display }}</span>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-box"></i> Product
+                        </div>
+                        <div class="info-value product-name">{{ request.product.item_name }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-calculator"></i> Quantity Requested
+                        </div>
+                        <div class="info-value quantity-value">{{ request.quantity }} {{ request.product.unit }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-warehouse"></i> Current Stock
+                        </div>
+                        <div class="info-value">
+                            {% if request.product.current_stock >= request.quantity %}
+                                <span class="stock-badge stock-available">
+                                    <i class="fas fa-check-circle"></i>
+                                    {{ request.product.current_stock }} {{ request.product.unit }} (Available)
+                                </span>
+                            {% else %}
+                                <span class="stock-badge stock-insufficient">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    {{ request.product.current_stock }} {{ request.product.unit }} (Insufficient)
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="info-row full-width">
+                        <div class="info-label">
+                            <i class="fas fa-bullseye"></i> Purpose
+                        </div>
+                        <div class="info-value">{{ request.purpose|default:"-" }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-flag"></i> Status
+                        </div>
+                        <div class="info-value">
+                            <span class="status-badge status-{{ request.status|lower }}">
+                                {% if request.status == 'Pending' %}<i class="fas fa-clock"></i>
+                                {% elif request.status == 'Approved_Dep' %}<i class="fas fa-paper-plane"></i>
+                                {% elif request.status == 'Denied' %}<i class="fas fa-times-circle"></i>
+                                {% elif request.status == 'Completed' %}<i class="fas fa-check-circle"></i>
+                                {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+                                {{ request.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-user-tie"></i> Requested By
+                        </div>
+                        <div class="info-value">{{ request.admin_dep.name }} ({{ request.admin_dep.get_role_display }})</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-building"></i> Department
+                        </div>
+                        <div class="info-value">{{ request.admin_dep.department }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-calendar-alt"></i> Date Requested
+                        </div>
+                        <div class="info-value">{{ request.date_requested|date:"F d, Y h:i A" }}</div>
+                    </div>
+                    {% if request.approved_by %}
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-user-check"></i> Approved By
+                        </div>
+                        <div class="info-value">{{ request.approved_by.name }} ({{ request.approved_by.get_role_display }})</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-calendar-check"></i> Approved Date
+                        </div>
+                        <div class="info-value">{{ request.approved_date|date:"F d, Y h:i A" }}</div>
+                    </div>
+                    {% endif %}
+                    {% if request.remarks %}
+                    <div class="info-row full-width">
+                        <div class="info-label">
+                            <i class="fas fa-comment-alt"></i> Remarks
+                        </div>
+                        <div class="info-value">{{ request.remarks }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="sidebar-content">
+        <!-- Timeline Card -->
+        <div class="detail-card">
+            <div class="card-header">
+                <i class="fas fa-history"></i> Request Timeline
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker marker-created"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Request Created</div>
+                            <div class="timeline-date">{{ request.date_requested|date:"M d, Y h:i A" }}</div>
+                            <div class="timeline-user">By {{ request.admin_dep.name }}</div>
+                        </div>
+                    </div>
+                    
+                    {% if request.approved_date %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker 
+                            {% if request.status == 'Denied' %}marker-denied
+                            {% else %}marker-approved{% endif %}"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">{{ request.get_status_display }}</div>
+                            <div class="timeline-date">{{ request.approved_date|date:"M d, Y h:i A" }}</div>
+                            <div class="timeline-user">By {{ request.approved_by.name }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Product Info Card -->
+        <div class="detail-card">
+            <div class="card-header">
+                <i class="fas fa-box"></i> Product Information
+            </div>
+            <div class="card-body">
+                <div class="product-name-box">{{ request.product.item_name }}</div>
+                <div class="product-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Unit</div>
+                        <div class="stat-value">{{ request.product.unit }}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Current Stock</div>
+                        <div class="stat-value">{{ request.product.current_stock }}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Requested</div>
+                        <div class="stat-value requested">{{ request.quantity }}</div>
+                    </div>
+                    {% if request.status != 'Completed' %}
+                    <div class="stat-item">
+                        <div class="stat-label">After Issue</div>
+                        <div class="stat-value">
+                            {% widthratio request.quantity 1 -1 as negative_qty %}
+                            {{ request.product.current_stock|add:negative_qty }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Stock Status for Inventory Admin -->
+                {% if user.admin_profile.role == 'inventory_admin' %}
+                <div class="stock-status-box 
+                    {% if request.product.current_stock >= request.quantity %}stock-ok
+                    {% else %}stock-low{% endif %}">
+                    <div class="stock-status-icon">
+                        {% if request.product.current_stock >= request.quantity %}
+                        <i class="fas fa-check-circle"></i>
+                        {% else %}
+                        <i class="fas fa-exclamation-circle"></i>
+                        {% endif %}
+                    </div>
+                    <div class="stock-status-content">
+                        {% if request.product.current_stock >= request.quantity %}
+                        <div class="stock-status-title">Stock Available</div>
+                        <div class="stock-status-text">Ready for approval</div>
+                        {% else %}
+                        <div class="stock-status-title">Insufficient Stock!</div>
+                        <div class="stock-status-text">Need to order: {{ request.quantity|floatformat:2|add:"-"|add:request.product.current_stock|floatformat:2 }} {{ request.product.unit }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+* {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Page Header */
+.page-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(107, 44, 145, 0.3);
+    animation: fadeIn 0.5s ease-out;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.title-icon {
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+.title-icon i {
+    font-size: 36px;
+    color: white;
+}
+
+.title-text h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+}
+
+.subtitle {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.95);
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-back,
+.btn-notify,
+.btn-approve {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 15px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-back {
+    background: rgba(255, 255, 255, 0.9);
+    color: #6b2c91;
+}
+
+.btn-back:hover {
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    color: #6b2c91;
+}
+
+.btn-notify {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    color: white;
+}
+
+.btn-notify:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(243, 156, 18, 0.4);
+    color: white;
+}
+
+.btn-approve {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+}
+
+.btn-approve:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
+    color: white;
+}
+
+/* Role Alerts */
+.role-alert {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    animation: slideIn 0.5s ease-out;
+}
+
+.role-alert-info {
+    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+    border-left: 5px solid #3498db;
+}
+
+.role-alert-success {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left: 5px solid #27ae60;
+}
+
+.role-alert .alert-icon {
+    font-size: 32px;
+}
+
+.role-alert-info .alert-icon {
+    color: #3498db;
+}
+
+.role-alert-success .alert-icon {
+    color: #27ae60;
+}
+
+.role-alert .alert-content {
+    flex: 1;
+}
+
+.role-alert .alert-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #6b2c91;
+    margin-bottom: 8px;
+}
+
+.role-alert .alert-text {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.6;
+}
+
+/* Detail Container */
+.detail-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+}
+
+/* Detail Card */
+.detail-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    animation: fadeIn 0.6s ease-out;
+    margin-bottom: 25px;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 15px 20px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.card-header i {
+    margin-right: 10px;
+}
+
+.card-body {
+    padding: 25px;
+}
+
+/* Info Grid */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+}
+
+.info-row {
+    padding: 18px;
+    border-bottom: 1px solid #e0e0e0;
+    border-right: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.info-row:nth-child(2n) {
+    border-right: none;
+}
+
+.info-row.full-width {
+    grid-column: 1 / -1;
+    border-right: none;
+}
+
+.info-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #666;
+}
+
+.info-label i {
+    color: #6b2c91;
+    font-size: 14px;
+}
+
+.info-value {
+    font-size: 15px;
+    font-weight: 800;
+    color: #333;
+}
+
+.request-number {
+    font-size: 18px;
+    color: #6b2c91;
+}
+
+.product-name {
+    font-size: 17px;
+    color: #6b2c91;
+}
+
+.quantity-value {
+    font-size: 18px;
+    color: #d4af37;
+}
+
+.position-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.1) 0%, rgba(212, 175, 55, 0.1) 100%);
+    border: 1px solid #6b2c91;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b2c91;
+    margin-left: 8px;
+}
+
+/* Stock Badges */
+.stock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.stock-available {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+}
+
+.stock-insufficient {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.status-pending {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    color: white;
+}
+
+.status-approved_dep {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+}
+
+.status-denied {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+}
+
+.status-completed {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+}
+
+/* Timeline */
+.timeline {
+    position: relative;
+    padding-left: 35px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #6b2c91 0%, #d4af37 100%);
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -28px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.marker-created {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+}
+
+.marker-approved {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+}
+
+.marker-denied {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 3px solid #6b2c91;
+}
+
+.timeline-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.timeline-date {
+    font-size: 13px;
+    color: #666;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.timeline-user {
+    font-size: 12px;
+    color: #999;
+    font-weight: 600;
+}
+
+/* Product Info */
+.product-name-box {
+    font-size: 18px;
+    font-weight: 800;
+    color: #6b2c91;
+    padding: 15px;
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.05) 0%, rgba(212, 175, 55, 0.05) 100%);
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 20px;
+    border: 2px solid #6b2c91;
+}
+
+.product-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: #666;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.stat-value {
+    font-size: 20px;
+    font-weight: 800;
+    color: #333;
+}
+
+.stat-value.requested {
+    color: #d4af37;
+}
+
+/* Stock Status Box */
+.stock-status-box {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.stock-ok {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left: 4px solid #27ae60;
+}
+
+.stock-low {
+    background: linear-gradient(135deg, #ffe5e5 0%, #ffcccb 100%);
+    border-left: 4px solid #e74c3c;
+}
+
+.stock-status-icon {
+    font-size: 28px;
+}
+
+.stock-ok .stock-status-icon {
+    color: #27ae60;
+}
+
+.stock-low .stock-status-icon {
+    color: #e74c3c;
+}
+
+.stock-status-content {
+    flex: 1;
+}
+
+.stock-status-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.stock-status-text {
+    font-size: 12px;
+    color: #666;
+    font-weight: 600;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .detail-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .btn-back,
+    .btn-notify,
+    .btn-approve {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .info-row {
+        border-right: none;
+    }
+
+    .product-stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

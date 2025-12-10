@@ -1,0 +1,385 @@
+<!-- templates/employee/task_update.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Task - {{ task.task_number }}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-size: 1.3rem;
+            font-weight: 600;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #6b2c91 0%, #8e44ad 100%);
+            padding: 20px 0;
+            box-shadow: 0 4px 20px rgba(107, 44, 145, 0.3);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            padding: 50px;
+            margin-top: 30px;
+            border: 2px solid transparent;
+            animation: fadeInUp 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #6b2c91, #d4af37);
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-card h2 {
+            font-weight: 800;
+            color: #6b2c91;
+            animation: zoomIn 0.5s ease-out;
+        }
+        
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .form-label {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #6b2c91;
+            margin-bottom: 12px;
+        }
+        
+        .form-label i {
+            color: #d4af37;
+            margin-right: 8px;
+        }
+        
+        .form-control, .form-select {
+            font-size: 1.3rem;
+            padding: 15px 18px;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #6b2c91;
+            box-shadow: 0 0 0 0.2rem rgba(107, 44, 145, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        textarea.form-control {
+            min-height: 150px;
+        }
+        
+        .btn-large {
+            font-size: 1.5rem;
+            padding: 15px 35px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: all 0.3s;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+        
+        .btn-large:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            border: none;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #5a6268, #545b62);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #d4af37, #f0c55e);
+            border: none;
+            color: #333;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #f0c55e, #d4af37);
+            color: #222;
+        }
+        
+        .workflow-guide {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-left: 5px solid #6b2c91;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: slideInLeft 0.6s ease-out;
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .workflow-guide h5 {
+            color: #6b2c91;
+            font-weight: 800;
+            font-size: 1.5rem;
+        }
+        
+        .workflow-guide i {
+            color: #d4af37;
+        }
+        
+        .position-badge {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            margin: 5px;
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .badge {
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .bg-info {
+            background: linear-gradient(135deg, #6b2c91, #8e44ad) !important;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        hr {
+            border: none;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+            margin: 30px 0;
+        }
+        
+        small {
+            font-size: 1rem;
+        }
+        
+        .text-danger {
+            color: #dc3545 !important;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <a href="{% url 'employee_dashboard' %}" class="btn btn-light btn-lg">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <span class="navbar-brand mb-0 h1" style="font-size: 1.8rem;">
+                Update Task
+            </span>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="form-card">
+            <div class="text-center mb-4">
+                <h2 style="font-size: 2.5rem;">
+                    <i class="fas fa-edit text-primary"></i>
+                    {{ task.task_number }}
+                </h2>
+                <p class="text-muted" style="font-size: 1.2rem;">{{ task.task_description }}</p>
+                <span class="badge bg-info" style="font-size: 1.2rem; padding: 10px 20px;">
+                    Your Position: {{ employee.get_position_display }}
+                </span>
+            </div>
+            
+            <hr class="my-4">
+            
+            <!-- FIXED: Workflow Guide showing positions -->
+            <div class="workflow-guide">
+                <h5><i class="fas fa-route"></i> Typical Workflow Order</h5>
+                <p class="mb-2"><strong>Pass your work to the next person in order:</strong></p>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-primary position-badge">1. Cutter</span>
+                    <i class="fas fa-arrow-right"></i>
+                    <span class="badge bg-success position-badge">2. Tailor</span>
+                    <i class="fas fa-arrow-right"></i>
+                    <span class="badge bg-info position-badge">3. Sewer</span>
+                    <i class="fas fa-arrow-right"></i>
+                    <span class="badge bg-warning position-badge">4. Quality Control</span>
+                    <i class="fas fa-arrow-right"></i>
+                    <span class="badge bg-secondary position-badge">5. Packer</span>
+                </div>
+                <small class="text-muted mt-2 d-block">* Choose the appropriate next person based on your current task</small>
+            </div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-tasks"></i> Update Status <span class="text-danger">*</span>
+                    </label>
+                    {{ form.status }}
+                    <small class="text-muted d-block mt-2">
+                        <strong>Options:</strong><br>
+                        • <strong>In Progress</strong> - You're currently working on it<br>
+                        • <strong>Completed</strong> - Task is done (if you're the last person)<br>
+                        • <strong>Passed</strong> - Task done, passing to next person
+                    </small>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-sticky-note"></i> Work Notes
+                    </label>
+                    {{ form.workflow_notes }}
+                    <small class="text-muted d-block mt-2">
+                        Example: "Cutting completed for 50 pieces, ready for sewing"
+                    </small>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-user-arrow-right"></i> Pass Task To (Optional)
+                    </label>
+                    {{ form.passed_to }}
+                    <small class="text-muted d-block mt-2">
+                        <strong>IMPORTANT:</strong> Select the next employee based on their <strong>position</strong> in the workflow.<br>
+                        Example: If you finished cutting, pass to a <strong>Tailor</strong> or <strong>Sewer</strong>
+                    </small>
+                </div>
+                
+                <!-- FIXED: Show available next employees with positions -->
+                {% if next_employees %}
+                <div class="alert alert-light">
+                    <strong><i class="fas fa-users"></i> Available Workers:</strong>
+                    <div class="mt-2">
+                        {% for emp in next_employees %}
+                        <span class="badge 
+                            {% if emp.position == 'tailor' %}bg-success
+                            {% elif emp.position == 'sewer' %}bg-info
+                            {% elif emp.position == 'cutter' %}bg-primary
+                            {% elif emp.position == 'quality_control' %}bg-warning
+                            {% elif emp.position == 'packer' %}bg-secondary
+                            {% else %}bg-dark{% endif %}" 
+                            style="font-size: 1.1rem; padding: 8px 15px; margin: 5px;">
+                            {{ emp.employee_name }} - {{ emp.get_position_display }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <hr class="my-4">
+                
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="{% url 'employee_dashboard' %}" class="btn btn-secondary btn-large">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-success btn-large">
+                        <i class="fas fa-check"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Auto-show passed_to field when status is "passed"
+        document.addEventListener('DOMContentLoaded', function() {
+            const statusField = document.querySelector('select[name="status"]');
+            const passedToField = document.querySelector('select[name="passed_to"]');
+            const passedToContainer = passedToField.closest('.mb-4');
+            
+            function togglePassedTo() {
+                if (statusField.value === 'passed') {
+                    passedToContainer.style.display = 'block';
+                    passedToField.required = true;
+                } else {
+                    passedToContainer.style.display = 'none';
+                    passedToField.required = false;
+                }
+            }
+            
+            statusField.addEventListener('change', togglePassedTo);
+            togglePassedTo(); // Initial check
+        });
+    </script>
+</body>
+</html>

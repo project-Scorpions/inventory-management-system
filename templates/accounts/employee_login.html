@@ -1,0 +1,347 @@
+<!-- templates/accounts/employee_login.html -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Login - LiongTrack</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #6b2c91 0%, #9b59b6 50%, #d4af37 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .login-container {
+            max-width: 550px;
+            width: 100%;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .login-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.4), 0 0 120px rgba(107, 44, 145, 0.3);
+            padding: 60px 50px;
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(212, 175, 55, 0.3);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .employee-icon {
+            font-size: 7rem;
+            background: linear-gradient(135deg, #6b2c91, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        
+        .login-card h2 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6b2c91, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+        
+        .login-card .text-muted {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #666 !important;
+        }
+        
+        .staff-id-input {
+            font-size: 3rem;
+            letter-spacing: 1.8rem;
+            text-align: center;
+            font-weight: 800;
+            padding: 25px;
+            border: 4px solid #6b2c91;
+            border-radius: 18px;
+            transition: all 0.4s;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .staff-id-input:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 0.3rem rgba(212, 175, 55, 0.25), inset 0 4px 12px rgba(0,0,0,0.05);
+            transform: translateY(-4px) scale(1.02);
+            background: white;
+        }
+        
+        .login-btn {
+            font-size: 1.6rem;
+            padding: 18px;
+            border-radius: 15px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6b2c91, #8e44ad);
+            border: none;
+            color: white;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(107, 44, 145, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .login-btn:hover::before {
+            left: 100%;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(107, 44, 145, 0.5);
+            background: linear-gradient(135deg, #8e44ad, #6b2c91);
+        }
+        
+        .login-btn i {
+            font-size: 1.7rem;
+        }
+        
+        .admin-login-link {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .admin-login-link a {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #6b2c91;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        
+        .admin-login-link a:hover {
+            color: #d4af37;
+            transform: translateY(-2px);
+        }
+        
+        .admin-login-link i {
+            font-size: 1.4rem;
+            margin-right: 8px;
+        }
+        
+        .senior-pwd-notice {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-left: 5px solid #6b2c91;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            font-size: 1.15rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: slideInLeft 0.6s ease-out;
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .senior-pwd-notice i {
+            color: #d4af37;
+            font-size: 1.3rem;
+            margin-right: 8px;
+        }
+        
+        .senior-pwd-notice strong {
+            color: #6b2c91;
+            font-weight: 800;
+        }
+        
+        .form-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #6b2c91 !important;
+        }
+        
+        .form-text i {
+            color: #d4af37;
+        }
+        
+        .alert {
+            border-radius: 15px;
+            border: none;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            animation: slideDown 0.5s ease-out;
+            font-size: 1.15rem;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        hr {
+            border: none;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+            margin: 25px 0;
+        }
+        
+        .text-white {
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+            animation: fadeIn 1.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .text-white small {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="text-center">
+                <i class="fas fa-user-circle employee-icon"></i>
+                <h2 class="mb-2">Employee Login</h2>
+                <p class="text-muted mb-4">Enter your 4-digit Staff ID</p>
+            </div>
+            
+            <div class="senior-pwd-notice">
+                <i class="fas fa-info-circle"></i>
+                <strong>Simple Login:</strong> Just enter your 4-digit Staff ID. No password needed!
+            </div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post" id="employeeLoginForm">
+                {% csrf_token %}
+                
+                <div class="mb-4">
+                    {{ form.staff_id }}
+                    <div class="form-text text-center mt-2">
+                        <i class="fas fa-lock"></i> Secure and Easy Login
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            
+            <div class="admin-login-link">
+                <hr class="my-4">
+                <a href="{% url 'login' %}" class="text-decoration-none">
+                    <i class="fas fa-user-shield"></i> Admin Login
+                </a>
+            </div>
+        </div>
+        
+        <div class="text-center text-white mt-4">
+            <small>© 2025 LiongTrack. All rights reserved.</small>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Auto-focus on staff ID input
+        document.addEventListener('DOMContentLoaded', function() {
+            const staffIdInput = document.querySelector('input[name="staff_id"]');
+            if (staffIdInput) {
+                staffIdInput.focus();
+                
+                // Auto-submit on 4 digits entered
+                staffIdInput.addEventListener('input', function() {
+                    if (this.value.length === 4) {
+                        // Small delay for user feedback
+                        setTimeout(function() {
+                            document.getElementById('employeeLoginForm').submit();
+                        }, 300);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

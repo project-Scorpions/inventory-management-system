@@ -1,0 +1,1226 @@
+<!-- templates/inventory/machine_request_detail.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Machine Request Details - {{ machine_request.request_number }}{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2><i class="fas fa-cog"></i> Machine Request Details</h2>
+    <div>
+        <a href="{% url 'machine_request_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to List
+        </a>
+        
+        <!-- UPDATED: Inventory Admin can notify Super Admin -->
+        {% if user.admin_profile.role == 'inventory_admin' %}
+            {% if machine_request.status == 'pending' %}
+            <a href="{% url 'machine_request_notify' machine_request.pk %}" class="btn btn-warning">
+                <i class="fas fa-bell"></i> Notify Super Admin
+            </a>
+            {% endif %}
+        {% endif %}
+        
+        <!-- UPDATED: Only Super Admin can approve -->
+        {% if user.admin_profile.role == 'super_admin' %}
+            {% if machine_request.status == 'pending' %}
+            <a href="{% url 'machine_request_approve' machine_request.pk %}" class="btn btn-success">
+                <i class="fas fa-check"></i> Process Request
+            </a>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+
+<!-- Status Banner -->
+<div class="status-banner 
+    {% if machine_request.status == 'pending' %}banner-pending
+    {% elif machine_request.status == 'approved' %}banner-approved
+    {% elif machine_request.status == 'denied' %}banner-denied
+    {% elif machine_request.status == 'in_progress' %}banner-progress
+    {% elif machine_request.status == 'completed' %}banner-completed
+    {% endif %}">
+    <div class="banner-content">
+        <div class="banner-icon">
+            <i class="fas 
+                {% if machine_request.status == 'pending' %}fa-clock
+                {% elif machine_request.status == 'approved' %}fa-check-circle
+                {% elif machine_request.status == 'denied' %}fa-times-circle
+                {% elif machine_request.status == 'in_progress' %}fa-spinner
+                {% elif machine_request.status == 'completed' %}fa-check-double
+                {% endif %}"></i>
+        </div>
+        <div class="banner-info">
+            <h3>{{ machine_request.request_number }}</h3>
+            <p>Status: <strong>{{ machine_request.get_status_display }}</strong></p>
+        </div>
+        <div class="banner-urgency">
+            <span class="urgency-badge 
+                {% if machine_request.urgency == 'critical' %}urgency-critical
+                {% elif machine_request.urgency == 'high' %}urgency-high
+                {% elif machine_request.urgency == 'medium' %}urgency-medium
+                {% else %}urgency-low{% endif %}">
+                <i class="fas fa-flag"></i> {{ machine_request.get_urgency_display }} Urgency
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- UPDATED: Show notice based on role -->
+{% if user.admin_profile.role == 'department_admin' %}
+<div class="role-alert alert-info-custom">
+    <div class="alert-icon">
+        <i class="fas fa-info-circle"></i>
+    </div>
+    <div class="alert-content">
+        <strong>Department Admin View</strong>
+        <p>You can view this request but cannot approve it. Only Super Admin can approve machine requests.</p>
+    </div>
+</div>
+{% elif user.admin_profile.role == 'inventory_admin' %}
+<div class="role-alert alert-success-custom">
+    <div class="alert-icon">
+        <i class="fas fa-user-shield"></i>
+    </div>
+    <div class="alert-content">
+        <strong>Inventory Admin Access</strong>
+        <p>You can review this machine request. Click "Notify Super Admin" to send approval notification.</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Request Details Card -->
+        <div class="detail-card">
+            <div class="card-header-gradient">
+                <i class="fas fa-info-circle"></i> Request Information
+            </div>
+            <div class="detail-grid">
+                <!-- Request Number -->
+                <div class="detail-item highlight-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-hashtag"></i>
+                    </div>
+                    <div class="detail-content">
+                        <label>Request Number</label>
+                        <div class="detail-value">{{ machine_request.request_number }}</div>
+                    </div>
+                </div>
+
+                <!-- Request Type -->
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-tag"></i>
+                    </div>
+                    <div class="detail-content">
+                        <label>Request Type</label>
+                        <div class="detail-value">
+                            <span class="type-badge 
+                                {% if machine_request.request_type == 'new_purchase' %}type-purchase
+                                {% elif machine_request.request_type == 'repair' %}type-repair
+                                {% else %}type-maintenance{% endif %}">
+                                <i class="fas 
+                                    {% if machine_request.request_type == 'new_purchase' %}fa-shopping-cart
+                                    {% elif machine_request.request_type == 'repair' %}fa-wrench
+                                    {% else %}fa-tools{% endif %}"></i>
+                                {{ machine_request.get_request_type_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Machine Type -->
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <div class="detail-content">
+                        <label>Machine Type</label>
+                        <div class="detail-value">{{ machine_request.get_machine_type_display }}</div>
+                    </div>
+                </div>
+
+                <!-- Machine ID (if exists) -->
+                {% if machine_request.machine_id %}
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-barcode"></i>
+                    </div>
+                    <div class="detail-content">
+                        <label>Machine ID</label>
+                        <div class="detail-value">{{ machine_request.machine_id }}</div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Urgency Level -->
+                <div class="detail-item">
+                    <div class="detail-icon urgency-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="detail-content">
+                        <label>Urgency Level</label>
+                        <div class="detail-value">
+                            <span class="urgency-badge 
+                                {% if machine_request.urgency == 'critical' %}urgency-critical
+                                {% elif machine_request.urgency == 'high' %}urgency-high
+                                {% elif machine_request.urgency == 'medium' %}urgency-medium
+                                {% else %}urgency-low{% endif %}">
+                                <i class="fas 
+                                    {% if machine_request.urgency == 'critical' %}fa-exclamation-circle
+                                    {% elif machine_request.urgency == 'high' %}fa-exclamation-triangle
+                                    {% else %}fa-info-circle{% endif %}"></i>
+                                {{ machine_request.get_urgency_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estimated Cost -->
+                {% if machine_request.estimated_cost %}
+                <div class="detail-item">
+                    <div class="detail-icon cost-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="detail-content">
+                        <label>Estimated Cost</label>
+                        <div class="detail-value cost-value">₱{{ machine_request.estimated_cost|floatformat:2 }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Purpose Section -->
+            <div class="purpose-section">
+                <div class="purpose-header">
+                    <i class="fas fa-bullseye"></i> Request Purpose
+                </div>
+                <p class="purpose-text">{{ machine_request.purpose }}</p>
+            </div>
+
+            <!-- Requester Information -->
+            <div class="requester-section">
+                <h5><i class="fas fa-user-circle"></i> Requester Information</h5>
+                <div class="requester-grid">
+                    <div class="requester-item">
+                        <div class="requester-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <label>Requested By</label>
+                            <div class="requester-name">{{ machine_request.requested_by.name }}</div>
+                            <span class="requester-role">{{ machine_request.requested_by.get_role_display }}</span>
+                        </div>
+                    </div>
+                    <div class="requester-item">
+                        <div class="requester-avatar">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div>
+                            <label>Department</label>
+                            <div class="requester-name">{{ machine_request.requested_by.department }}</div>
+                        </div>
+                    </div>
+                    <div class="requester-item">
+                        <div class="requester-avatar">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div>
+                            <label>Date Requested</label>
+                            <div class="requester-name">{{ machine_request.date_requested|date:"F d, Y" }}</div>
+                            <span class="requester-role">{{ machine_request.date_requested|date:"h:i A" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approval Information (if approved) -->
+            {% if machine_request.approved_by %}
+            <div class="approval-section">
+                <h5><i class="fas fa-check-circle"></i> Approval Information</h5>
+                <div class="approval-grid">
+                    <div class="approval-item">
+                        <div class="approval-avatar">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div>
+                            <label>Approved By</label>
+                            <div class="approval-name">{{ machine_request.approved_by.name }}</div>
+                            <span class="approval-role">{{ machine_request.approved_by.get_role_display }}</span>
+                        </div>
+                    </div>
+                    <div class="approval-item">
+                        <div class="approval-avatar">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <label>Approved Date</label>
+                            <div class="approval-name">{{ machine_request.approved_date|date:"F d, Y" }}</div>
+                            <span class="approval-role">{{ machine_request.approved_date|date:"h:i A" }}</span>
+                        </div>
+                    </div>
+                    {% if machine_request.completion_date %}
+                    <div class="approval-item">
+                        <div class="approval-avatar">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <div>
+                            <label>Completion Date</label>
+                            <div class="approval-name">{{ machine_request.completion_date|date:"F d, Y" }}</div>
+                            <span class="approval-role">{{ machine_request.completion_date|date:"h:i A" }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Remarks Section -->
+            {% if machine_request.remarks %}
+            <div class="remarks-section">
+                <h5><i class="fas fa-comment-alt"></i> Remarks</h5>
+                <p class="remarks-text">{{ machine_request.remarks }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Timeline Card -->
+        <div class="timeline-card">
+            <div class="timeline-header">
+                <i class="fas fa-history"></i> Request Timeline
+            </div>
+            <div class="timeline-body">
+                <div class="timeline">
+                    <!-- Request Created -->
+                    <div class="timeline-item">
+                        <div class="timeline-marker marker-purple">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Request Created</div>
+                            <div class="timeline-date">{{ machine_request.date_requested|date:"M d, Y" }}</div>
+                            <div class="timeline-time">{{ machine_request.date_requested|date:"h:i A" }}</div>
+                            <div class="timeline-user">
+                                <i class="fas fa-user"></i> {{ machine_request.requested_by.name }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Approved/Denied -->
+                    {% if machine_request.approved_date %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker 
+                            {% if machine_request.status == 'denied' %}marker-red
+                            {% elif machine_request.status == 'approved' %}marker-green
+                            {% elif machine_request.status == 'in_progress' %}marker-blue
+                            {% else %}marker-gold{% endif %}">
+                            <i class="fas 
+                                {% if machine_request.status == 'denied' %}fa-times-circle
+                                {% elif machine_request.status == 'approved' %}fa-check-circle
+                                {% elif machine_request.status == 'in_progress' %}fa-spinner
+                                {% else %}fa-check-double{% endif %}"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">{{ machine_request.get_status_display }}</div>
+                            <div class="timeline-date">{{ machine_request.approved_date|date:"M d, Y" }}</div>
+                            <div class="timeline-time">{{ machine_request.approved_date|date:"h:i A" }}</div>
+                            <div class="timeline-user">
+                                <i class="fas fa-user-check"></i> {{ machine_request.approved_by.name }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Completed -->
+                    {% if machine_request.completion_date %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker marker-gold">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Completed</div>
+                            <div class="timeline-date">{{ machine_request.completion_date|date:"M d, Y" }}</div>
+                            <div class="timeline-time">{{ machine_request.completion_date|date:"h:i A" }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Urgency Info Card -->
+        <div class="urgency-card">
+            <div class="urgency-header">
+                <i class="fas fa-flag"></i> Urgency Information
+            </div>
+            <div class="urgency-body">
+                <div class="urgency-level-display">
+                    <div class="urgency-icon-large 
+                        {% if machine_request.urgency == 'critical' %}urgency-critical-bg
+                        {% elif machine_request.urgency == 'high' %}urgency-high-bg
+                        {% elif machine_request.urgency == 'medium' %}urgency-medium-bg
+                        {% else %}urgency-low-bg{% endif %}">
+                        <i class="fas 
+                            {% if machine_request.urgency == 'critical' %}fa-exclamation-circle
+                            {% elif machine_request.urgency == 'high' %}fa-exclamation-triangle
+                            {% else %}fa-info-circle{% endif %}"></i>
+                    </div>
+                    <h4>{{ machine_request.get_urgency_display }}</h4>
+                </div>
+                
+                <div class="urgency-description">
+                    {% if machine_request.urgency == 'critical' %}
+                        <i class="fas fa-bolt"></i> Requires immediate attention and action
+                    {% elif machine_request.urgency == 'high' %}
+                        <i class="fas fa-clock"></i> Should be addressed as soon as possible
+                    {% elif machine_request.urgency == 'medium' %}
+                        <i class="fas fa-list"></i> Normal priority - handle in regular workflow
+                    {% else %}
+                        <i class="fas fa-calendar"></i> Low priority - can be scheduled later
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Card -->
+        <div class="quick-actions-card">
+            <div class="actions-header">
+                <i class="fas fa-bolt"></i> Quick Actions
+            </div>
+            <div class="actions-body">
+                {% if user.admin_profile.role == 'super_admin' and machine_request.status == 'pending' %}
+                    <a href="{% url 'machine_request_approve' machine_request.pk %}" class="action-btn action-approve">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Process Request</span>
+                    </a>
+                {% endif %}
+                {% if user.admin_profile.role == 'inventory_admin' and machine_request.status == 'pending' %}
+                    <a href="{% url 'machine_request_notify' machine_request.pk %}" class="action-btn action-notify">
+                        <i class="fas fa-bell"></i>
+                        <span>Notify Super Admin</span>
+                    </a>
+                {% endif %}
+                <button onclick="window.print()" class="action-btn action-print">
+                    <i class="fas fa-print"></i>
+                    <span>Print Details</span>
+                </button>
+                <a href="{% url 'machine_request_list' %}" class="action-btn action-back">
+                    <i class="fas fa-list"></i>
+                    <span>Back to List</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Status Banner */
+.status-banner {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(107, 44, 145, 0.2);
+    animation: slideDown 0.5s ease-out;
+}
+
+.banner-pending {
+    background: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+}
+
+.banner-approved {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+}
+
+.banner-denied {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.banner-progress {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.banner-completed {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+}
+
+.banner-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    color: white;
+}
+
+.banner-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+}
+
+.banner-info {
+    flex: 1;
+}
+
+.banner-info h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.banner-info p {
+    margin: 5px 0 0 0;
+    opacity: 0.95;
+    font-size: 16px;
+}
+
+.banner-urgency .urgency-badge {
+    background: rgba(255, 255, 255, 0.3);
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+/* Role Alerts */
+.role-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    animation: fadeIn 0.6s ease-out;
+}
+
+.alert-info-custom {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-left: 5px solid #2196f3;
+}
+
+.alert-success-custom {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    border-left: 5px solid #4caf50;
+}
+
+.alert-icon {
+    width: 40px;
+    height: 40px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #6b2c91;
+    flex-shrink: 0;
+}
+
+.alert-content {
+    flex: 1;
+}
+
+.alert-content strong {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.alert-content p {
+    margin: 0;
+    color: #555;
+    font-size: 14px;
+}
+
+/* Detail Card */
+.detail-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-bottom: 25px;
+    animation: fadeIn 0.7s ease-out;
+}
+
+.card-header-gradient {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 20px 25px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.card-header-gradient i {
+    margin-right: 10px;
+}
+
+/* Detail Grid */
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 25px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.detail-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.highlight-item {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    border-left: 4px solid #4caf50;
+}
+
+.detail-icon {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.urgency-icon {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.cost-icon {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+}
+
+.detail-content {
+    flex: 1;
+}
+
+.detail-content label {
+    display: block;
+    font-size: 12px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.detail-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+}
+
+.cost-value {
+    color: #4caf50;
+    font-size: 20px;
+}
+
+/* Type Badge */
+.type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+    color: white;
+}
+
+.type-purchase {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+}
+
+.type-repair {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.type-maintenance {
+    background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+}
+
+/* Urgency Badge */
+.urgency-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+    color: white;
+}
+
+.urgency-critical {
+    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+    animation: pulse 2s infinite;
+}
+
+.urgency-high {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.urgency-medium {
+    background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+}
+
+.urgency-low {
+    background: linear-gradient(135deg, #9e9e9e 0%, #757575 100%);
+}
+
+/* Purpose Section */
+.purpose-section {
+    padding: 0 25px 25px 25px;
+}
+
+.purpose-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.purpose-header i {
+    margin-right: 8px;
+}
+
+.purpose-text {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #d4af37;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Requester Section */
+.requester-section {
+    padding: 0 25px 25px 25px;
+}
+
+.requester-section h5 {
+    color: #6b2c91;
+    font-weight: 700;
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+
+.requester-section h5 i {
+    margin-right: 10px;
+}
+
+.requester-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.requester-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.requester-avatar {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.requester-item label {
+    display: block;
+    font-size: 11px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+}
+
+.requester-name {
+    font-weight: 700;
+    color: #333;
+    font-size: 15px;
+}
+
+.requester-role {
+    font-size: 12px;
+    color: #666;
+}
+
+/* Approval Section */
+.approval-section {
+    padding: 0 25px 25px 25px;
+    border-top: 2px solid #f0f0f0;
+    padding-top: 25px;
+}
+
+.approval-section h5 {
+    color: #4caf50;
+    font-weight: 700;
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+
+.approval-section h5 i {
+    margin-right: 10px;
+}
+
+.approval-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.approval-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    border-radius: 8px;
+}
+
+.approval-avatar {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.approval-item label {
+    display: block;
+    font-size: 11px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+}
+
+.approval-name {
+    font-weight: 700;
+    color: #333;
+    font-size: 15px;
+}
+
+.approval-role {
+    font-size: 12px;
+    color: #666;
+}
+
+/* Remarks Section */
+.remarks-section {
+    padding: 0 25px 25px 25px;
+    border-top: 2px solid #f0f0f0;
+    padding-top: 25px;
+}
+
+.remarks-section h5 {
+    color: #6b2c91;
+    font-weight: 700;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.remarks-section h5 i {
+    margin-right: 10px;
+}
+
+.remarks-text {
+    background: #fff9e6;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #d4af37;
+    line-height: 1.6;
+    margin: 0;
+    font-style: italic;
+}
+
+/* Timeline Card */
+.timeline-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-bottom: 20px;
+    animation: fadeIn 0.8s ease-out;
+}
+
+.timeline-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 15px 20px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.timeline-header i {
+    margin-right: 8px;
+}
+
+.timeline-body {
+    padding: 20px;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 40px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #6b2c91 0%, #d4af37 100%);
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: white;
+    border: 3px solid white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.marker-purple {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+}
+
+.marker-green {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+}
+
+.marker-red {
+    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+}
+
+.marker-blue {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+}
+
+.marker-gold {
+    background: linear-gradient(135deg, #d4af37 0%, #b8941e 100%);
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 3px solid #d4af37;
+}
+
+.timeline-title {
+    font-weight: 700;
+    color: #333;
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.timeline-date {
+    color: #666;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.timeline-time {
+    color: #999;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.timeline-user {
+    color: #6b2c91;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.timeline-user i {
+    margin-right: 5px;
+}
+
+/* Urgency Card */
+.urgency-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-bottom: 20px;
+    animation: fadeIn 0.9s ease-out;
+}
+
+.urgency-header {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+    color: white;
+    padding: 15px 20px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.urgency-header i {
+    margin-right: 8px;
+}
+
+.urgency-body {
+    padding: 25px;
+}
+
+.urgency-level-display {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.urgency-icon-large {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 15px auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    color: white;
+}
+
+.urgency-critical-bg {
+    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+    animation: pulse 2s infinite;
+}
+
+.urgency-high-bg {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.urgency-medium-bg {
+    background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+}
+
+.urgency-low-bg {
+    background: linear-gradient(135deg, #9e9e9e 0%, #757575 100%);
+}
+
+.urgency-level-display h4 {
+    color: #333;
+    font-weight: 700;
+    margin: 0;
+}
+
+.urgency-description {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    color: #666;
+    font-size: 14px;
+    border-left: 4px solid #d4af37;
+}
+
+.urgency-description i {
+    margin-right: 8px;
+    color: #6b2c91;
+}
+
+/* Quick Actions Card */
+.quick-actions-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    animation: fadeIn 1s ease-out;
+}
+
+.actions-header {
+    background: linear-gradient(135deg, #d4af37 0%, #b8941e 100%);
+    color: white;
+    padding: 15px 20px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.actions-header i {
+    margin-right: 8px;
+}
+
+.actions-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: white;
+}
+
+.action-btn:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.action-btn i {
+    font-size: 18px;
+}
+
+.action-approve {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+}
+
+.action-notify {
+    background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+}
+
+.action-print {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+}
+
+.action-back {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 15px rgba(244, 67, 54, 0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .requester-grid,
+    .approval-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .banner-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .banner-urgency {
+        width: 100%;
+    }
+    
+    .urgency-badge {
+        display: block;
+        text-align: center;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .page-title,
+    .role-alert,
+    .quick-actions-card,
+    .action-btn {
+        display: none !important;
+    }
+    
+    .status-banner,
+    .detail-card,
+    .timeline-card,
+    .urgency-card {
+        box-shadow: none;
+        page-break-inside: avoid;
+    }
+}
+</style>
+{% endblock %}

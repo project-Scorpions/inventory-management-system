@@ -1,0 +1,403 @@
+<!-- templates/inventory/product_form.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - LiongTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <div class="header-title">
+            <div class="title-icon">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <div class="title-text">
+                <h1>{{ title }}</h1>
+                <div class="subtitle">Complete product information form</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'product_list' %}" class="btn-action btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="form-container">
+    <div class="form-card">
+        <div class="form-card-header">
+            <i class="fas fa-info-circle"></i> Product Information
+        </div>
+        <div class="form-card-body">
+            <form method="post" class="product-form" autocomplete="off">
+                {% csrf_token %}
+                
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-cube"></i> Basic Information
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.item_name.id_for_label }}" class="form-label">
+                            <i class="fas fa-tag"></i> Product Name <span class="required">*</span>
+                        </label>
+                        {{ form.item_name }}
+                        {% if form.item_name.errors %}
+                            <div class="error-message">
+                                <i class="fas fa-exclamation-circle"></i> {{ form.item_name.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <div class="field-hint">Enter the complete name of the product</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.unit.id_for_label }}" class="form-label">
+                            <i class="fas fa-balance-scale"></i> Unit of Measurement <span class="required">*</span>
+                        </label>
+                        {{ form.unit }}
+                        {% if form.unit.errors %}
+                            <div class="error-message">
+                                <i class="fas fa-exclamation-circle"></i> {{ form.unit.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <div class="field-hint">
+                            <i class="fas fa-lightbulb"></i> e.g., pcs, meters, kg, rolls, boxes, liters
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Additional Details -->
+                <div class="form-section">
+                    <div class="section-title">
+                        <i class="fas fa-align-left"></i> Additional Details
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">
+                            <i class="fas fa-file-alt"></i> Description
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="error-message">
+                                <i class="fas fa-exclamation-circle"></i> {{ form.description.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <div class="field-hint">Optional: Add additional details about the product</div>
+                    </div>
+                </div>
+                
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <a href="{% url 'product_list' %}" class="btn-form btn-cancel">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn-form btn-submit">
+                        <i class="fas fa-save"></i> Save Product
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Page Header */
+.page-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(107, 44, 145, 0.3);
+    animation: fadeIn 0.5s ease-out;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.title-icon {
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+.title-icon i {
+    font-size: 36px;
+    color: #d4af37;
+}
+
+.title-text h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+}
+
+.subtitle {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.95);
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-action.btn-secondary {
+    background: rgba(255, 255, 255, 0.9);
+    color: #6b2c91;
+}
+
+.btn-action.btn-secondary:hover {
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    color: #6b2c91;
+}
+
+/* Form Container */
+.form-container {
+    max-width: 900px;
+    margin: 0 auto;
+    animation: fadeIn 0.6s ease-out;
+}
+
+.form-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.form-card-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 20px 25px;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.form-card-header i {
+    margin-right: 10px;
+    color: #d4af37;
+}
+
+.form-card-body {
+    padding: 30px;
+}
+
+/* Form Sections */
+.form-section {
+    margin-bottom: 30px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.form-section:last-of-type {
+    border-bottom: none;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #6b2c91;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title i {
+    font-size: 20px;
+    color: #d4af37;
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.form-label i {
+    color: #6b2c91;
+    font-size: 14px;
+}
+
+.required {
+    color: #e74c3c;
+    font-weight: 800;
+}
+
+.product-form input[type="text"],
+.product-form textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.product-form input:focus,
+.product-form textarea:focus {
+    outline: none;
+    border-color: #6b2c91;
+    box-shadow: 0 0 0 3px rgba(107, 44, 145, 0.1);
+}
+
+.product-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.field-hint {
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.field-hint i {
+    color: #d4af37;
+}
+
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #e74c3c;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 6px;
+    padding: 8px 12px;
+    background: rgba(231, 76, 60, 0.1);
+    border-radius: 6px;
+    border-left: 3px solid #e74c3c;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 2px solid #f0f0f0;
+}
+
+.btn-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 30px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 15px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-cancel {
+    background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+    color: white;
+}
+
+.btn-cancel:hover {
+    background: linear-gradient(135deg, #7f8c8d 0%, #5d6d7e 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    color: white;
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+}
+
+.btn-submit:hover {
+    background: linear-gradient(135deg, #229954 0%, #1e8449 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .title-text h1 {
+        font-size: 22px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn-form {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

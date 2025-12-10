@@ -1,0 +1,775 @@
+<!-- templates/inventory/supplier_detail.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Supplier Details - LiongTrack{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-content">
+        <div class="header-title">
+            <div class="title-icon">
+                <i class="fas fa-truck"></i>
+            </div>
+            <div class="title-text">
+                <h1>Supplier Details</h1>
+                <div class="subtitle">Complete supplier information and purchase history</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'supplier_list' %}" class="btn-action btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+            <a href="{% url 'supplier_update' supplier.pk %}" class="btn-action btn-warning">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{% url 'purchase_order_create' %}" class="btn-action btn-success">
+                <i class="fas fa-plus"></i> Create PO
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="detail-container">
+    <!-- Supplier Info -->
+    <div class="supplier-sidebar">
+        <div class="info-card">
+            <div class="info-card-header">
+                <i class="fas fa-info-circle"></i> Supplier Information
+            </div>
+            <div class="info-card-body">
+                <div class="supplier-name">{{ supplier.supplier_name }}</div>
+                {% if supplier.is_active %}
+                <span class="status-badge active">
+                    <i class="fas fa-check-circle"></i> Active
+                </span>
+                {% else %}
+                <span class="status-badge inactive">
+                    <i class="fas fa-times-circle"></i> Inactive
+                </span>
+                {% endif %}
+                
+                <div class="info-divider"></div>
+                
+                <div class="info-list">
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-user"></i> Contact Person
+                        </div>
+                        <div class="info-value">{{ supplier.contact_person|default:"-" }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-envelope"></i> Email
+                        </div>
+                        <div class="info-value">{{ supplier.email }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-phone"></i> Phone
+                        </div>
+                        <div class="info-value">{{ supplier.phone|default:"-" }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-map-marker-alt"></i> Address
+                        </div>
+                        <div class="info-value">{{ supplier.address|default:"-" }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-calendar"></i> Date Added
+                        </div>
+                        <div class="info-value">{{ supplier.date_added|date:"M d, Y" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Statistics -->
+        <div class="stats-card">
+            <div class="stats-card-header">
+                <i class="fas fa-chart-bar"></i> Statistics
+            </div>
+            <div class="stats-card-body">
+                <div class="stat-item">
+                    <div class="stat-icon primary">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ total_orders }}</div>
+                        <div class="stat-label">Total Orders</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ pending_orders }}</div>
+                        <div class="stat-label">Pending Orders</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon success">
+                        <i class="fas fa-peso-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value">₱{{ total_spent|floatformat:2 }}</div>
+                        <div class="stat-label">Total Amount Spent</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Purchase Orders -->
+    <div class="main-content">
+        <div class="po-card">
+            <div class="po-card-header">
+                <div class="po-header-title">
+                    <i class="fas fa-file-invoice"></i> Recent Purchase Orders
+                </div>
+            </div>
+            <div class="po-card-body">
+                {% if purchase_orders %}
+                <div class="table-container">
+                    <table class="po-table">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-hashtag"></i> PO Number</th>
+                                <th><i class="fas fa-calendar"></i> Order Date</th>
+                                <th><i class="fas fa-money-bill-wave"></i> Amount</th>
+                                <th><i class="fas fa-info-circle"></i> Status</th>
+                                <th><i class="fas fa-cog"></i> Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for po in purchase_orders %}
+                            <tr class="po-row">
+                                <td class="po-number">{{ po.order_number }}</td>
+                                <td class="po-date">{{ po.order_date|date:"M d, Y" }}</td>
+                                <td class="po-amount">₱{{ po.total_amount|floatformat:2 }}</td>
+                                <td>
+                                    {% if po.status == 'Draft' %}
+                                    <span class="po-status draft">
+                                        <i class="fas fa-file"></i> {{ po.get_status_display }}
+                                    </span>
+                                    {% elif po.status == 'Submitted' %}
+                                    <span class="po-status submitted">
+                                        <i class="fas fa-paper-plane"></i> {{ po.get_status_display }}
+                                    </span>
+                                    {% elif po.status == 'Approved' %}
+                                    <span class="po-status approved">
+                                        <i class="fas fa-check"></i> {{ po.get_status_display }}
+                                    </span>
+                                    {% elif po.status == 'Received' %}
+                                    <span class="po-status received">
+                                        <i class="fas fa-check-double"></i> {{ po.get_status_display }}
+                                    </span>
+                                    {% else %}
+                                    <span class="po-status cancelled">
+                                        <i class="fas fa-times"></i> {{ po.get_status_display }}
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'purchase_order_detail' po.pk %}" class="btn-view">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="view-all">
+                    <a href="{% url 'purchase_order_list' %}?supplier={{ supplier.pk }}" class="btn-view-all">
+                        <i class="fas fa-list"></i> View All Purchase Orders
+                    </a>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <div class="empty-title">No Purchase Orders Yet</div>
+                    <div class="empty-text">This supplier doesn't have any purchase orders</div>
+                    <a href="{% url 'purchase_order_create' %}" class="btn-create-po">
+                        <i class="fas fa-plus"></i> Create First Purchase Order
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Page Header */
+.page-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(107, 44, 145, 0.3);
+    animation: fadeIn 0.5s ease-out;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.title-icon {
+    width: 70px;
+    height: 70px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+.title-icon i {
+    font-size: 36px;
+    color: white;
+}
+
+.title-text h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    color: white;
+}
+
+.subtitle {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.95);
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-action.btn-secondary {
+    background: rgba(255, 255, 255, 0.9);
+    color: #6b2c91;
+}
+
+.btn-action.btn-secondary:hover {
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    color: #6b2c91;
+}
+
+.btn-action.btn-warning {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+    color: white;
+}
+
+.btn-action.btn-warning:hover {
+    background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(243, 156, 18, 0.4);
+    color: white;
+}
+
+.btn-action.btn-success {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+}
+
+.btn-action.btn-success:hover {
+    background: linear-gradient(135deg, #229954 0%, #1e8449 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
+    color: white;
+}
+
+/* Detail Container */
+.detail-container {
+    display: grid !important;
+    grid-template-columns: 350px 1fr !important;
+    gap: 30px !important;
+    animation: fadeIn 0.6s ease-out;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    max-width: 1400px !important;
+    margin: 0 auto !important;
+}
+
+/* Supplier Sidebar */
+.supplier-sidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+}
+
+/* Info Card */
+.info-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.info-card-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 15px 20px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.info-card-header i {
+    margin-right: 8px;
+}
+
+.info-card-body {
+    padding: 25px;
+}
+
+.supplier-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.status-badge.active {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+}
+
+.status-badge.inactive {
+    background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+    color: white;
+}
+
+.info-divider {
+    height: 2px;
+    background: linear-gradient(135deg, #6b2c91 0%, #d4af37 100%);
+    margin: 20px 0;
+    border-radius: 2px;
+}
+
+.info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.info-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #666;
+    text-transform: uppercase;
+}
+
+.info-label i {
+    color: #6b2c91;
+    font-size: 13px;
+}
+
+.info-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    word-break: break-word;
+}
+
+/* Stats Card */
+.stats-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.stats-card-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 15px 20px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.stats-card-header i {
+    margin-right: 8px;
+}
+
+.stats-card-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 8px;
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: white;
+}
+
+.stat-icon.primary {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.stat-icon.warning {
+    background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+}
+
+.stat-icon.success {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: #333;
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #666;
+}
+
+/* Main Content */
+.main-content {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+/* PO Card */
+.po-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.po-card-header {
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    padding: 15px 20px;
+}
+
+.po-header-title {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.po-header-title i {
+    margin-right: 8px;
+}
+
+.po-card-body {
+    padding: 0;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.po-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.po-table thead tr {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.po-table th {
+    padding: 15px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 800;
+    color: #6b2c91;
+    border-bottom: 2px solid #6b2c91;
+    white-space: nowrap;
+}
+
+.po-table th i {
+    margin-right: 6px;
+    font-size: 12px;
+}
+
+.po-row {
+    border-bottom: 1px solid #e0e0e0;
+    transition: all 0.3s ease;
+}
+
+.po-row:hover {
+    background: linear-gradient(135deg, rgba(107, 44, 145, 0.02) 0%, rgba(212, 175, 55, 0.02) 100%);
+}
+
+.po-table td {
+    padding: 15px;
+    font-size: 14px;
+    color: #333;
+}
+
+.po-number {
+    font-weight: 800;
+    color: #6b2c91;
+}
+
+.po-date {
+    font-weight: 600;
+    color: #666;
+}
+
+.po-amount {
+    font-weight: 700;
+    color: #27ae60;
+}
+
+.po-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.po-status.draft {
+    background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+    color: white;
+}
+
+.po-status.submitted {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+}
+
+.po-status.approved {
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+    color: white;
+}
+
+.po-status.received {
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+}
+
+.po-status.cancelled {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: white;
+}
+
+.btn-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    transition: all 0.3s ease;
+}
+
+.btn-view:hover {
+    background: linear-gradient(135deg, #2980b9 0%, #21618c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+    color: white;
+}
+
+.view-all {
+    padding: 20px;
+    text-align: center;
+    border-top: 2px solid #e0e0e0;
+}
+
+.btn-view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #6b2c91 0%, #9b4dca 100%);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(107, 44, 145, 0.3);
+}
+
+.btn-view-all:hover {
+    background: linear-gradient(135deg, #5a2578 0%, #8a3db9 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(107, 44, 145, 0.4);
+    color: white;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    font-size: 72px;
+    color: #d4af37;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.empty-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #6b2c91;
+    margin-bottom: 10px;
+}
+
+.empty-text {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 25px;
+    font-weight: 600;
+}
+
+.btn-create-po {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+}
+
+.btn-create-po:hover {
+    background: linear-gradient(135deg, #229954 0%, #1e8449 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
+    color: white;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .detail-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .btn-action {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .po-table {
+        font-size: 12px;
+    }
+
+    .po-table th,
+    .po-table td {
+        padding: 10px;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,359 @@
+<!-- templates/inventory/activity_log_list.html -->
+
+{% extends 'base.html' %}
+
+{% block title %}Activity Logs - LiongTrack{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h2><i class="fas fa-history"></i> Activity Logs</h2>
+    <button onclick="window.print()" class="btn btn-primary">
+        <i class="fas fa-print"></i> Print Report
+    </button>
+</div>
+
+<!-- Statistics Summary -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card primary">
+            <div class="stat-icon">
+                <i class="fas fa-list"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ total_logs }}</h3>
+                <p>Total Filtered Logs</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card success">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ activities_today }}</h3>
+                <p>Activities Today</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card info">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ active_users }}</h3>
+                <p>Active Users</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card warning">
+            <div class="stat-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ logs|length }}</h3>
+                <p>Current Page</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Filter Card -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="fas fa-filter"></i> Filter Activity Logs</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label"><i class="fas fa-cube"></i> Module</label>
+                <select name="module" class="form-select">
+                    <option value="all">All Modules</option>
+                    <option value="inventory" {% if module_filter == 'inventory' %}selected{% endif %}>Inventory</option>
+                    <option value="requisition" {% if module_filter == 'requisition' %}selected{% endif %}>Requisition</option>
+                    <option value="machine_request" {% if module_filter == 'machine_request' %}selected{% endif %}>Machine Request</option>
+                    <option value="employee" {% if module_filter == 'employee' %}selected{% endif %}>Employee</option>
+                    <option value="task" {% if module_filter == 'task' %}selected{% endif %}>Task</option>
+                    <option value="auth" {% if module_filter == 'auth' %}selected{% endif %}>Authentication</option>
+                    <option value="supplier" {% if module_filter == 'supplier' %}selected{% endif %}>Supplier</option>
+                    <option value="purchase_order" {% if module_filter == 'purchase_order' %}selected{% endif %}>Purchase Order</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label"><i class="fas fa-bolt"></i> Action</label>
+                <select name="action" class="form-select">
+                    <option value="all">All Actions</option>
+                    <option value="login" {% if action_filter == 'login' %}selected{% endif %}>Login</option>
+                    <option value="logout" {% if action_filter == 'logout' %}selected{% endif %}>Logout</option>
+                    <option value="create" {% if action_filter == 'create' %}selected{% endif %}>Create</option>
+                    <option value="update" {% if action_filter == 'update' %}selected{% endif %}>Update</option>
+                    <option value="delete" {% if action_filter == 'delete' %}selected{% endif %}>Delete</option>
+                    <option value="approve" {% if action_filter == 'approve' %}selected{% endif %}>Approve</option>
+                    <option value="deny" {% if action_filter == 'deny' %}selected{% endif %}>Deny</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label"><i class="fas fa-calendar-alt"></i> Start Date</label>
+                <input type="date" name="start_date" class="form-control" value="{{ start_date|date:'Y-m-d' }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label"><i class="fas fa-calendar-check"></i> End Date</label>
+                <input type="date" name="end_date" class="form-control" value="{{ end_date|date:'Y-m-d' }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> Apply Filters
+                </button>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">&nbsp;</label>
+                <a href="{% url 'activity_log_list' %}" class="btn btn-secondary w-100" title="Clear Filters">
+                    <i class="fas fa-redo"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Enhanced Activity Logs Table -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-table"></i> Activity Log Entries</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-clock"></i> Timestamp</th>
+                        <th><i class="fas fa-user"></i> User</th>
+                        <th><i class="fas fa-bolt"></i> Action</th>
+                        <th><i class="fas fa-cube"></i> Module</th>
+                        <th><i class="fas fa-info-circle"></i> Description</th>
+                        <th><i class="fas fa-network-wired"></i> IP Address</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr style="animation: fadeIn {{ forloop.counter|add:'0' }}00ms ease-out;">
+                        <td>
+                            <strong>{{ log.timestamp|date:"M d, Y" }}</strong><br>
+                            <small class="text-muted">{{ log.timestamp|date:"h:i A" }}</small>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar me-2">
+                                    <i class="fas fa-user-circle fa-2x" style="color: #6b2c91;"></i>
+                                </div>
+                                <div>
+                                    <strong>
+                                        {% if log.user %}
+                                            {{ log.user.username }}
+                                        {% else %}
+                                            <span class="text-muted">System</span>
+                                        {% endif %}
+                                    </strong>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if log.action == 'login' %}bg-success
+                                {% elif log.action == 'logout' %}bg-secondary
+                                {% elif log.action == 'create' %}bg-primary
+                                {% elif log.action == 'update' %}bg-info
+                                {% elif log.action == 'delete' %}bg-danger
+                                {% elif log.action == 'approve' %}bg-success
+                                {% elif log.action == 'deny' %}bg-danger
+                                {% else %}bg-dark{% endif %}">
+                                <i class="fas 
+                                    {% if log.action == 'login' %}fa-sign-in-alt
+                                    {% elif log.action == 'logout' %}fa-sign-out-alt
+                                    {% elif log.action == 'create' %}fa-plus
+                                    {% elif log.action == 'update' %}fa-edit
+                                    {% elif log.action == 'delete' %}fa-trash
+                                    {% elif log.action == 'approve' %}fa-check
+                                    {% elif log.action == 'deny' %}fa-times
+                                    {% else %}fa-circle{% endif %}"></i>
+                                {{ log.get_action_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">
+                                <i class="fas 
+                                    {% if log.module == 'inventory' %}fa-boxes
+                                    {% elif log.module == 'requisition' %}fa-clipboard-list
+                                    {% elif log.module == 'machine_request' %}fa-cogs
+                                    {% elif log.module == 'employee' %}fa-users
+                                    {% elif log.module == 'task' %}fa-tasks
+                                    {% elif log.module == 'auth' %}fa-lock
+                                    {% elif log.module == 'supplier' %}fa-truck
+                                    {% elif log.module == 'purchase_order' %}fa-file-invoice-dollar
+                                    {% else %}fa-cube{% endif %}"></i>
+                                {{ log.get_module_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="log-description">{{ log.description }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark">
+                                <i class="fas fa-globe"></i>
+                                {% if log.ip_address %}
+                                    {{ log.ip_address }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            <div class="empty-state">
+                                <i class="fas fa-search"></i>
+                                <p>No activity logs found matching your filters</p>
+                                <a href="{% url 'activity_log_list' %}" class="btn btn-primary">
+                                    <i class="fas fa-redo"></i> Clear Filters
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Enhanced Pagination -->
+        {% if logs.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if logs.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1&module={{ module_filter }}&action={{ action_filter }}&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}">
+                        <i class="fas fa-angle-double-left"></i> First
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ logs.previous_page_number }}&module={{ module_filter }}&action={{ action_filter }}&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}">
+                        <i class="fas fa-angle-left"></i> Previous
+                    </a>
+                </li>
+                {% endif %}
+                
+                <li class="page-item active">
+                    <span class="page-link">
+                        <strong>Page {{ logs.number }}</strong> of {{ logs.paginator.num_pages }}
+                    </span>
+                </li>
+                
+                {% if logs.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ logs.next_page_number }}&module={{ module_filter }}&action={{ action_filter }}&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}">
+                        Next <i class="fas fa-angle-right"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ logs.paginator.num_pages }}&module={{ module_filter }}&action={{ action_filter }}&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}">
+                        Last <i class="fas fa-angle-double-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stat-card {
+    border-radius: 15px;
+    padding: 25px;
+    color: white;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.stat-card.primary {
+    background: linear-gradient(135deg, #6b2c91, #8e44ad);
+}
+
+.stat-card.success {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.stat-card.info {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+}
+
+.stat-card.warning {
+    background: linear-gradient(135deg, #d4af37, #f0c55e);
+}
+
+.stat-icon {
+    font-size: 3rem;
+    opacity: 0.8;
+}
+
+.stat-content h3 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.stat-content p {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+.user-avatar {
+    flex-shrink: 0;
+}
+
+.log-description {
+    display: block;
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pagination .page-link {
+    font-weight: 700;
+}
+
+@media print {
+    .page-title div, .card:first-of-type, .btn, .pagination {
+        display: none !important;
+    }
+    
+    .stat-card {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}
